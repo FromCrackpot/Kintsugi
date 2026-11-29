@@ -46,6 +46,9 @@ project(":brickit:desktop").projectDir = file("91-brickit/desktop")
 project(":brickit:web").projectDir = file("91-brickit/web")
 project(":brickit:android").projectDir = file("91-brickit/android")
 
+include(":getting-started-logo")
+project(":getting-started-logo").projectDir = file("93-getting-started-logo")
+
 if (file("92-docs-gallery").isDirectory) {
     include(":docs-gallery:cards", ":docs-gallery:web")
     project(":docs-gallery").projectDir = file("92-docs-gallery")

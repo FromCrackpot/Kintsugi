@@ -1,16 +1,18 @@
 # Kintsugi
 
-![Kintsugi Engine](./media/banner.png)
+[![Kintsugi Engine](./media/banner.png)](https://kintsugi-engine.com)
+
+**Website: [kintsugi-engine.com](https://kintsugi-engine.com)** (intro, docs, API reference, ...)
 
 Source-available, free for non-commercial use under the [Kintsugi Engine Community License](./LICENSE).
 
 > **Experimental** — expect breaking changes before 1.0.
 
-A cross-platform 2D vector game engine powered by Conformal Geometric Algebra (CGA), built with Kotlin Multiplatform (KMP/CMP).
-Scenes are authored in code or SVG, carried by a renderer-neutral scene graph, and either rendered through Compose Canvas on desktop (JVM) and web (WASM) or serialized back to SVG.
+[Kintsugi](https://kintsugi-engine.com) is a cross-platform 2D vector game engine powered by Conformal Geometric Algebra (CGA), built with Kotlin Multiplatform (KMP/CMP).
+Scenes are authored in code or SVG, carried by a renderer-neutral scene graph, and either rendered through Compose Canvas on desktop (JVM), web (WASM) and mobile (Android), or serialized back to SVG.
 
 ```
-code ─┐                  ┌─ Compose Canvas (desktop JVM, web WASM)
+code ─┐                  ┌─ Compose Canvas (desktop JVM, web WASM, mobile Android)
       ├─ scene graph ────┤
 SVG  ─┘                  └─ SVG
 ```
@@ -31,7 +33,7 @@ SVG  ─┘                  └─ SVG
 
 ## Getting Started
 
-The demo apps run from a clone of this repository and need JDK 25 or newer:
+The demo apps run from a clone of this repository and need JDK 25:
 
 ```bash
 git clone https://github.com/FromCrackpot/Kintsugi.git
@@ -50,7 +52,7 @@ To build your own game on the engine, see [Usage](#usage).
 
 ## Usage
 
-The libraries are published to `https://repo.fromcrackpot.com`. The JVM artifacts need JDK 25 or newer.
+The libraries are published to `https://repo.fromcrackpot.com`. The JVM artifacts need JDK 25 and Gradle 9.5.1.
 The `content` filter makes Gradle ask this repository only for Kintsugi artifacts:
 
 ```kotlin
@@ -62,7 +64,7 @@ repositories {
 }
 
 dependencies {
-    implementation("com.fromcrackpot:kintsugi-game-engine:0.3.0")
+    implementation("com.fromcrackpot:kintsugi-game-engine:0.3.1")
 }
 ```
 
@@ -70,11 +72,11 @@ dependencies {
 
 Kintsugi's geometry follows [Eric Lengyel](https://x.com/EricLengyel)'s formulation of geometric algebra: his notation, operator names and sign conventions.
 
-[**Projective Geometric Algebra Illuminated**](https://projectivegeometricalgebra.org/) (2024) is the best way into CGA, and assumes only basic linear algebra.
-
-The rest of his work (wikis, a C++ library, Mathematica packages) is gathered at [projectivegeometricalgebra.org](https://projectivegeometricalgebra.org/).
+His book [**Projective Geometric Algebra Illuminated**](https://projectivegeometricalgebra.org/) (2024) is the best way into CGA, and assumes only basic linear algebra.
 
 <a href="https://projectivegeometricalgebra.org/"><img src="https://projectivegeometricalgebra.org/pgai.jpg" alt="Projective Geometric Algebra Illuminated, front cover" height="260"></a>
+
+[Eric Lengyel](https://x.com/EricLengyel)'s public GA work (wikis, a C++ library, Mathematica packages...) is gathered at [projectivegeometricalgebra.org](https://projectivegeometricalgebra.org/).
 
 ## Acknowledgments
 
