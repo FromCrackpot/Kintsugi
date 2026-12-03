@@ -11,8 +11,8 @@ FLAT POINT
 
 /**
  * `FlatPoint join FlatPoint => Line`<br>
- * Returns the line through both points, oriented so its normal points to the left of the
- * travel from this point to [other].
+ * Returns the line through both points. Its normal points to the left of the travel from the first
+ * point to the second.
  *
  * - Coincident points give the all-zero line, not an error.
  * - A direction (at infinity) gives the line through the finite point running along it.
@@ -61,14 +61,13 @@ public infix fun RoundPoint.join(flatPoint: FlatPoint): Line = flatPoint join th
 
 /**
  * `RoundPoint join RoundPoint => Dipole`<br>
- * Returns the dipole holding both points, with this point as [Dipole.start] and [other] as
- * [Dipole.end].
+ * Returns the dipole holding both points. It starts at the first point and ends at the second.
  *
  * - Swapping the operands negates every component.
  * - At-infinity operands join into a raw dipole at infinity. Check [Dipole.isAtInfinity].
  *
- * @receiver The first point, the result's start.
- * @param other The second point, the result's end.
+ * @receiver The first point.
+ * @param other The second point.
  * @return The raw dipole.
  * @throws DegenerateDipoleException when the points coincide at the `SCALE` quantum, or two
  *   at-infinity operands carry parallel directions.
@@ -113,14 +112,14 @@ DIPOLE
 
 /**
  * `Dipole join RoundPoint => Circle`<br>
- * Returns the circle through the dipole's endpoints and [point].
+ * Returns the circle through the dipole's endpoints and the round point.
  *
- * - The walk start → end → [point] decides orientation: counter-clockwise classic, clockwise inside-out.
+ * - The walk start → end → round point decides orientation: counter-clockwise classic, clockwise inside-out.
  *
  * @receiver The dipole contributing its endpoints.
  * @param point The point off the dipole.
  * @return The raw circle.
- * @throws DegenerateCircleException when [point] lies on the dipole's carrier at the `SCALE`
+ * @throws DegenerateCircleException when the round point lies on the dipole's carrier at the `SCALE`
  *   quantum. It carries the line through the collinear points.
  */
 public infix fun Dipole.join(point: RoundPoint): Circle = Circle(
@@ -136,14 +135,14 @@ SEGMENT
 
 /**
  * `Segment join RoundPoint => Circle`<br>
- * Returns the circle through the segment's endpoints and [point].
+ * Returns the circle through the segment's endpoints and the round point.
  *
- * - The walk start → end → [point] decides orientation: counter-clockwise classic, clockwise inside-out.
+ * - The walk start → end → round point decides orientation: counter-clockwise classic, clockwise inside-out.
  *
  * @receiver The segment contributing its endpoints.
  * @param point The point off the segment.
  * @return The raw circle.
- * @throws DegenerateCircleException when [point] is collinear with the segment at the `SCALE`
+ * @throws DegenerateCircleException when the round point is collinear with the segment at the `SCALE`
  *   quantum. It carries the line through the collinear points.
  */
 public infix fun Segment.join(point: RoundPoint): Circle = this.toDipole join point

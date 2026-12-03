@@ -64,7 +64,7 @@ repositories {
 }
 
 dependencies {
-    implementation("com.fromcrackpot:kintsugi-game-engine:0.3.1")
+    implementation("com.fromcrackpot:kintsugi-game-engine:0.3.2")
 }
 ```
 

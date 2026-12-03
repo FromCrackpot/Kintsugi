@@ -38,7 +38,7 @@ public infix fun Line.meet(other: Line): FlatPoint = FlatPoint(
  * @receiver The line.
  * @param circle The circle.
  * @return The raw dipole with the crossing points as endpoints.
- * @throws DegenerateDipoleException when this is the all-zero line.
+ * @throws DegenerateDipoleException when the line is all-zero, for example the `join` of two coincident points.
  */
 public infix fun Line.meet(circle: Circle): Dipole = Dipole(
     gx = this.gx * circle.cw, // e23
@@ -97,7 +97,7 @@ CIRCLE
  * @receiver The circle.
  * @param line The line.
  * @return The raw dipole with the crossing points as endpoints.
- * @throws DegenerateDipoleException when [line] is all-zero.
+ * @throws DegenerateDipoleException when [line] is all-zero, for example the `join` of two coincident points.
  */
 public infix fun Circle.meet(line: Line): Dipole = Dipole(
     gx = -this.cw * line.gx, // e23
