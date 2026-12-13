@@ -3,7 +3,7 @@ package fromcrackpot.kintsugi.brickit
 import fromcrackpot.kintsugi.brickit.entities.BALL_SPEED
 import fromcrackpot.kintsugi.brickit.entities.FULL_CHARGE
 import fromcrackpot.kintsugi.cga.d2.shapes.composites.Polygon
-import fromcrackpot.kintsugi.cga.d2.shapes.primitives.Direction
+import fromcrackpot.kintsugi.cga.d2.shapes.primitives.FlatDirection
 import fromcrackpot.kintsugi.cga.d2.shapes.primitives.FlatPoint
 import fromcrackpot.kintsugi.cga.d2.transforms.T
 import fromcrackpot.kintsugi.cga.d2.transforms.composites.times
@@ -40,22 +40,22 @@ class SoundTest {
     private fun BrickIt.charged() = apply { ball = ball.withCharge(FULL_CHARGE) }
 
     // One step from (x, y), returning what it played.
-    private fun BrickIt.hit(velocity: Direction, x: Double, y: Double): List<Sound> {
+    private fun BrickIt.hit(velocity: FlatDirection, x: Double, y: Double): List<Sound> {
         ball *= T(x - ball.x, y - ball.y)
         ball.velocity = velocity
         step(DT)
         return played
     }
 
-    private fun BrickIt.hitUnderneath() = hit(Direction(0.0, BALL_SPEED), 0.0, -248.0)
-    private fun BrickIt.hitOnTop() = hit(Direction(0.0, -BALL_SPEED), 0.0, -212.0)
-    private fun BrickIt.hitTheSide() = hit(Direction(-300.0, 0.0), 60.0, -230.0)
-    private fun BrickIt.hitBrickAt(x: Double) = hit(Direction(0.0, BALL_SPEED), x, 96.5)
-    private fun BrickIt.climbPastTheLine() = hit(Direction(0.0, BALL_SPEED), 150.0, -232.0)
+    private fun BrickIt.hitUnderneath() = hit(FlatDirection(0.0, BALL_SPEED), 0.0, -248.0)
+    private fun BrickIt.hitOnTop() = hit(FlatDirection(0.0, -BALL_SPEED), 0.0, -212.0)
+    private fun BrickIt.hitTheSide() = hit(FlatDirection(-300.0, 0.0), 60.0, -230.0)
+    private fun BrickIt.hitBrickAt(x: Double) = hit(FlatDirection(0.0, BALL_SPEED), x, 96.5)
+    private fun BrickIt.climbPastTheLine() = hit(FlatDirection(0.0, BALL_SPEED), 150.0, -232.0)
 
     // Back down beside the paddle, stepping until the floor turns the ball: that step's sounds.
     private fun BrickIt.fallToTheFloor(): List<Sound> {
-        hit(Direction(0.0, -BALL_SPEED), 150.0, -228.0)
+        hit(FlatDirection(0.0, -BALL_SPEED), 150.0, -228.0)
         while (ball.velocity.py < 0.0) step(DT)
         return played
     }
@@ -71,7 +71,7 @@ class SoundTest {
 
     @Test
     fun `a push by the paddle plays nothing`() {
-        assertEquals(emptyList(), world().hit(Direction(0.0, -300.0), 0.0, -242.0))
+        assertEquals(emptyList(), world().hit(FlatDirection(0.0, -300.0), 0.0, -242.0))
     }
 
     @Test
@@ -87,7 +87,7 @@ class SoundTest {
 
     @Test
     fun `a side wall plays the wall`() {
-        assertEquals(listOf(s.wall), world().hit(Direction(300.0, 0.0), 391.0, 0.0))
+        assertEquals(listOf(s.wall), world().hit(FlatDirection(300.0, 0.0), 391.0, 0.0))
     }
 
     @Test
@@ -120,7 +120,7 @@ class SoundTest {
 
     @Test
     fun `a push off steel plays nothing`() {
-        assertEquals(emptyList(), world().hit(Direction(0.0, -BALL_SPEED), 70.0, 101.0))
+        assertEquals(emptyList(), world().hit(FlatDirection(0.0, -BALL_SPEED), 70.0, 101.0))
     }
 
     @Test

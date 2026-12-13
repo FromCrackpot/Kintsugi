@@ -71,8 +71,8 @@ internal fun XmlReader.parseUseElement(
     val text = ctx.templates[templateKey] ?: throw MissingTemplateException(templateKey, loc)
     val template = parseDocument(text, ctx.push(templateKey), childInherited, templateKey)
 
-    // Parser-produced root bounds are never null; the template's are additionally size-validated.
-    val bounds = template.bounds!!
+    // The template's root bounds are also size-validated.
+    val bounds = checkNotNull(template.bounds) { "parser-produced root bounds are never null" }
     val (tx, ty) = svgToCga(x + bounds.width / 2.0, y + bounds.height / 2.0, viewBox)
     return GroupNode(children = template.children) * T(tx, ty)
 }

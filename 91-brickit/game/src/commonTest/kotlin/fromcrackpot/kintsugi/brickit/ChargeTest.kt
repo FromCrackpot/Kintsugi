@@ -2,9 +2,8 @@ package fromcrackpot.kintsugi.brickit
 
 import fromcrackpot.kintsugi.brickit.entities.BALL_SPEED
 import fromcrackpot.kintsugi.brickit.entities.FULL_CHARGE
-import fromcrackpot.kintsugi.brickit.entities.Paddle
 import fromcrackpot.kintsugi.cga.d2.shapes.composites.Polygon
-import fromcrackpot.kintsugi.cga.d2.shapes.primitives.Direction
+import fromcrackpot.kintsugi.cga.d2.shapes.primitives.FlatDirection
 import fromcrackpot.kintsugi.cga.d2.shapes.primitives.FlatPoint
 import fromcrackpot.kintsugi.cga.d2.transforms.T
 import fromcrackpot.kintsugi.cga.d2.transforms.composites.times
@@ -45,18 +44,18 @@ class ChargeTest {
     private fun step(world: BrickIt) = world.step(DT)
 
     // One step from (x, y): the travel lands the ball in contact.
-    private fun BrickIt.hit(velocity: Direction, x: Double, y: Double) {
+    private fun BrickIt.hit(velocity: FlatDirection, x: Double, y: Double) {
         ball *= T(x - ball.x, y - ball.y)
         ball.velocity = velocity
         step(this)
     }
 
-    private fun BrickIt.hitUnderneath() = hit(Direction(0.0, BALL_SPEED), 0.0, -248.0)
-    private fun BrickIt.hitOnTop() = hit(Direction(0.0, -BALL_SPEED), 0.0, -212.0)
-    private fun BrickIt.hitTheSide() = hit(Direction(-300.0, 0.0), 60.0, -230.0)
+    private fun BrickIt.hitUnderneath() = hit(FlatDirection(0.0, BALL_SPEED), 0.0, -248.0)
+    private fun BrickIt.hitOnTop() = hit(FlatDirection(0.0, -BALL_SPEED), 0.0, -212.0)
+    private fun BrickIt.hitTheSide() = hit(FlatDirection(-300.0, 0.0), 60.0, -230.0)
 
     // Top edge 0.5 below the bricks' bottom face at y = 105, heading straight up.
-    private fun BrickIt.hitBrickAt(x: Double) = hit(Direction(0.0, BALL_SPEED), x, 96.5)
+    private fun BrickIt.hitBrickAt(x: Double) = hit(FlatDirection(0.0, BALL_SPEED), x, 96.5)
 
     /* CHARGING */
 
@@ -105,10 +104,10 @@ class ChargeTest {
 
     @Test
     fun `a receding contact neither counts nor discharges`() {
-        val under = world().apply { hit(Direction(0.0, -300.0), 0.0, -242.0) } // 1.5 into the underside, moving down and out
+        val under = world().apply { hit(FlatDirection(0.0, -300.0), 0.0, -242.0) } // 1.5 into the underside, moving down and out
         assertEquals(0, under.ball.charge, "a push under the paddle is no rebound")
 
-        val top = world().apply { ball = ball.withCharge(FULL_CHARGE); hit(Direction(0.0, 300.0), 20.0, -218.0) } // into the top face, moving up and out
+        val top = world().apply { ball = ball.withCharge(FULL_CHARGE); hit(FlatDirection(0.0, 300.0), 20.0, -218.0) } // into the top face, moving up and out
         assertTrue(top.ball.charged, "a push off the top face keeps the charge")
     }
 
@@ -129,27 +128,27 @@ class ChargeTest {
 
     @Test
     fun `a partial count is lost above the paddle line - a full charge is not`() {
-        val partial = world().apply { ball = ball.withCharge(1); hit(Direction(0.0, BALL_SPEED), 150.0, -232.0) } // beside the paddle, rising past its line
+        val partial = world().apply { ball = ball.withCharge(1); hit(FlatDirection(0.0, BALL_SPEED), 150.0, -232.0) } // beside the paddle, rising past its line
         assertEquals(0, partial.ball.charge)
 
-        val full = world().apply { ball = ball.withCharge(FULL_CHARGE); hit(Direction(0.0, BALL_SPEED), 150.0, -232.0) }
+        val full = world().apply { ball = ball.withCharge(FULL_CHARGE); hit(FlatDirection(0.0, BALL_SPEED), 150.0, -232.0) }
         assertTrue(full.ball.charged)
     }
 
     // Beside the paddle, climbing past its line: the ball comes loose.
-    private fun BrickIt.climbPastTheLine() = hit(Direction(0.0, BALL_SPEED), 150.0, -232.0)
+    private fun BrickIt.climbPastTheLine() = hit(FlatDirection(0.0, BALL_SPEED), 150.0, -232.0)
 
     @Test
     fun `a ball climbing past the paddle line comes loose - a falling one doesn't`() {
         assertTrue(world().apply { climbPastTheLine() }.ball.loose)
-        assertFalse(world().apply { hit(Direction(0.0, -BALL_SPEED), 150.0, -200.0) }.ball.loose)
+        assertFalse(world().apply { hit(FlatDirection(0.0, -BALL_SPEED), 150.0, -200.0) }.ball.loose)
     }
 
     @Test
     fun `the floor takes a loose ball's charge`() {
         val w = world().apply { ball = ball.withCharge(FULL_CHARGE); climbPastTheLine() }
 
-        w.hit(Direction(0.0, -BALL_SPEED), 150.0, -228.0) // back from the arena, past the paddle
+        w.hit(FlatDirection(0.0, -BALL_SPEED), 150.0, -228.0) // back from the arena, past the paddle
         repeat(18) { step(w) } // y = −291.3: the floor is next
         assertTrue(w.ball.charged, "charged until the floor")
         assertTrue(w.ball.loose, "the flag rides through the ball's rebuilds")
@@ -176,7 +175,7 @@ class ChargeTest {
         for (y in listOf(-224.0, -228.0)) { // the kick lands at y = −227.3, above the line, or −231.3, past it
             val w = world().apply { climbPastTheLine() }
 
-            w.hit(Direction(-300.0, -BALL_SPEED), 60.0, y) // falling into the right face
+            w.hit(FlatDirection(-300.0, -BALL_SPEED), 60.0, y) // falling into the right face
             assertTrue(w.ball.charged, "the sidekick charges")
             assertFalse(w.ball.loose, "and plays the ball")
 
@@ -196,7 +195,7 @@ class ChargeTest {
         w.hitBrickAt(0.0)
 
         assertTrue(w.bricks.children.none { it === target }, "the brick left the wall")
-        assertEquals(Direction(0.0, BALL_SPEED), w.ball.velocity, "no bounce")
+        assertEquals(FlatDirection(0.0, BALL_SPEED), w.ball.velocity, "no bounce")
         assertEquals(FlatPoint(0.0, 96.5 + BALL_SPEED * DT), w.ball.centroid, "plain travel, no landing correction")
         assertTrue(w.ball.charged, "a normal brick costs no charge")
     }
@@ -211,7 +210,7 @@ class ChargeTest {
         val travel = BALL_SPEED * DT
         val depth = (96.5 + 8.0 + travel) - 105.0
         assertTrue(w.bricks.children.none { it === steel }, "the steel brick left the wall")
-        assertEquals(Direction(0.0, -BALL_SPEED), w.ball.velocity)
+        assertEquals(FlatDirection(0.0, -BALL_SPEED), w.ball.velocity)
         assertEquals(FlatPoint(70.0, 96.5 + travel - 2.0 * depth), w.ball.centroid)
         assertTrue(w.ball.charged)
         assertEquals(CHARGED, w.ball.style)
@@ -247,7 +246,7 @@ class ChargeTest {
             .apply { ball = ball.withCharge(FULL_CHARGE) }
 
     // The step lands the ball's top-left corner at (-1, 122): a sliver past x = 0, a rise past y = 120. Depth 1 < 2.
-    private fun BrickIt.hitCorner() = hit(Direction(-300.0, BALL_SPEED), 7.0 + 300.0 * DT, 114.0 - BALL_SPEED * DT)
+    private fun BrickIt.hitCorner() = hit(FlatDirection(-300.0, BALL_SPEED), 7.0 + 300.0 * DT, 114.0 - BALL_SPEED * DT)
 
     @Test
     fun `a charged ball at a steel corner breaks both arms it hits - not the brick across it`() {
@@ -257,7 +256,7 @@ class ChargeTest {
         w.hitCorner()
 
         assertEquals(listOf(far), w.bricks.children, "the deeper arm's bounce clears the far brick, not the other arm")
-        assertEquals(Direction(300.0, -BALL_SPEED), w.ball.velocity, "both arms returned the ball")
+        assertEquals(FlatDirection(300.0, -BALL_SPEED), w.ball.velocity, "both arms returned the ball")
         assertTrue(w.ball.charged)
     }
 

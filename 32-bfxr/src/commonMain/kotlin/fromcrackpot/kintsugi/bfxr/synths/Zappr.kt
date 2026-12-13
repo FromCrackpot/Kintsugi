@@ -40,7 +40,7 @@ internal object Zappr {
             val frequency = 400 + voltage * 4800 * (0.6 + random.next() * 0.8)
             events += Event(position, life, frequency, 0.55 + random.next() * 0.4)
             val branches = jsRound(branching * (2 + random.next() * 5)).toInt()
-            for (branch in 0 until branches) {
+            repeat(branches) {
                 events += Event(
                     position + life * (0.3 + random.next() * 2),
                     life * (0.18 + random.next() * 0.55),

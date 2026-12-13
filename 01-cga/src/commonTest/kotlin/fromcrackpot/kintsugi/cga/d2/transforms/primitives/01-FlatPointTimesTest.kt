@@ -1,7 +1,7 @@
 package fromcrackpot.kintsugi.cga.d2.transforms.primitives
 
 import fromcrackpot.kintsugi.cga.d2.shapes.primitives.FlatPoint
-import fromcrackpot.kintsugi.cga.d2.shapes.primitives.Direction
+import fromcrackpot.kintsugi.cga.d2.shapes.primitives.FlatDirection
 import fromcrackpot.kintsugi.cga.d2.shapes.primitives.Line
 import fromcrackpot.kintsugi.cga.d2.transforms.D
 import fromcrackpot.kintsugi.cga.d2.transforms.F
@@ -49,7 +49,7 @@ class FlatPointTimesTest {
     @Test
     fun `translation leaves a point at infinity unchanged`() {
         // pz = 0 kills the displacement term: a translation must fix directions.
-        val v = Direction(3.0, 4.0)
+        val v = FlatDirection(3.0, 4.0)
         assertEquals(v, v * T(10.0, 20.0))
     }
 
@@ -79,14 +79,14 @@ class FlatPointTimesTest {
     fun `a direction rotates position-free`() {
         // The center only shifts positions; a free vector (pz = 0) just turns.
         val m = R(FlatPoint(5.0, 7.0), 90.deg)
-        assertEquals(Direction(0.0, 1.0), Direction(1.0, 0.0) * m)
+        assertEquals(FlatDirection(0.0, 1.0), FlatDirection(1.0, 0.0) * m)
     }
 
     @Test
     fun `an at-infinity center degrades R to a translator`() {
         // Rotation about a point at infinity is a translation perpendicular to it:
         // 2·tan(θ/2)·(dy, −dx): for direction (0, 1) and 90°, a translation by (2, 0).
-        val m = R(Direction(0.0, 1.0), 90.deg)
+        val m = R(FlatDirection(0.0, 1.0), 90.deg)
         assertEquals(FlatPoint(1.0, 1.0) * T(2.0, 0.0), FlatPoint(1.0, 1.0) * m)
     }
 
@@ -141,9 +141,9 @@ class FlatPointTimesTest {
     }
 
     @Test
-    fun `reflects a Direction by flipping its normal component`() {
+    fun `reflects a FlatDirection by flipping its normal component`() {
         // pz = 0 kills the offset term: a reflection acts on a direction as the pure mirror.
-        assertEquals(Direction(3.0, -4.0), Direction(3.0, 4.0) * F(Line(0.0, 1.0, -7.0)))
+        assertEquals(FlatDirection(3.0, -4.0), FlatDirection(3.0, 4.0) * F(Line(0.0, 1.0, -7.0)))
     }
 
     @Test
@@ -191,14 +191,14 @@ class FlatPointTimesTest {
     @Test
     fun `dilation scales a direction by the scale`() {
         // pz = 0 kills the center term: a free vector just stretches.
-        val v: Direction = Direction(3.0, 4.0) * D(FlatPoint(5.0, 7.0), 2.0)
-        assertEquals(Direction(6.0, 8.0), v)
+        val v: FlatDirection = FlatDirection(3.0, 4.0) * D(FlatPoint(5.0, 7.0), 2.0)
+        assertEquals(FlatDirection(6.0, 8.0), v)
     }
 
     @Test
     fun `an at-infinity center degrades D to a translator`() {
         // σ = ½ along (3, 0): a translation by 2·(1 − σ)/(1 + σ)·(3, 0) = (2, 0).
         val p = FlatPoint(1.0, 1.0)
-        assertEquals(p * T(2.0, 0.0), p * D(Direction(3.0, 0.0), 0.5))
+        assertEquals(p * T(2.0, 0.0), p * D(FlatDirection(3.0, 0.0), 0.5))
     }
 }

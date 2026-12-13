@@ -151,7 +151,7 @@ public open class RoundPoint : Primitive {
     */
 
     /** This position as a [FlatPoint], without the conformal component. A point at infinity stays there. */
-    public val toFlat: FlatPoint by cached { FlatPoint(ax, ay, az) }
+    public open val toFlat: FlatPoint by cached { FlatPoint(ax, ay, az) }
 
     /**
      * This direction as a [RoundDirection], with its weight stored as exact `0.0`. A
@@ -208,21 +208,21 @@ public open class RoundPoint : Primitive {
 }
 
 /**
- * `RoundPoint - RoundPoint => Direction`<br>
- * Returns the free vector from [other]'s position to this point's. It is the displacement that
- * carries [other] onto this point.
+ * `RoundPoint - RoundPoint => RoundDirection`<br>
+ * Returns the raw component-wise difference of the two points, as a direction. It runs from
+ * [other]'s position to this point's.
  *
- * - Reads positions only, so a sized or imaginary point measures from its position.
- * - Two points at infinity subtract as free vectors.
+ * - Its `aw` is the difference of the two points' `aw`. For two plain points, it locates their perpendicular bisector.
+ * - Two points at infinity subtract as directions.
  *
  * @receiver The point displaced to.
  * @param other The point displaced from.
- * @return The raw flat direction between the positions.
+ * @return The round direction. Its [RoundDirection.toFlat] is the displacement between the positions.
  * @throws AtInfinityException when exactly one of the points lies at infinity.
  */
-public operator fun RoundPoint.minus(other: RoundPoint): Direction {
+public operator fun RoundPoint.minus(other: RoundPoint): RoundDirection {
     if (isAtInfinity != other.isAtInfinity) {
         throw AtInfinityException("no displacement between a position and a point at infinity: $this, $other")
     }
-    return Direction(ax - other.ax, ay - other.ay)
+    return RoundDirection(ax - other.ax, ay - other.ay, aw - other.aw)
 }

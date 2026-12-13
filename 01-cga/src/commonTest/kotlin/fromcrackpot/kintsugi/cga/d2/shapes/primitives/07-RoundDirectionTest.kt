@@ -1,5 +1,10 @@
 package fromcrackpot.kintsugi.cga.d2.shapes.primitives
 
+import fromcrackpot.kintsugi.cga.assertSameShape
+import fromcrackpot.kintsugi.cga.coordinate
+import fromcrackpot.kintsugi.cga.roundDirection
+import fromcrackpot.kintsugi.cga.sweep
+import fromcrackpot.kintsugi.cga.versor
 import fromcrackpot.kintsugi.cga.d2.exceptions.FiniteRoundDirectionException
 import fromcrackpot.kintsugi.cga.d2.transforms.F
 import fromcrackpot.kintsugi.cga.d2.transforms.R
@@ -85,6 +90,12 @@ class RoundDirectionTest {
     }
 
     @Test
+    fun `toFlat drops the conformal component - as a flat direction`() {
+        val flat: FlatDirection = RoundDirection(3.0, 4.0, 5.0).toFlat
+        assertEquals(FlatDirection(3.0, 4.0), flat)
+    }
+
+    @Test
     fun `toRoundDirection returns itself for a round direction`() {
         val d = RoundDirection(3.0, 4.0)
         assertSame(d, d.toRoundDirection)
@@ -140,5 +151,55 @@ class RoundDirectionTest {
     fun `negation is an involution`() {
         val d = RoundDirection(3.0, 4.0, 5.0)
         assertEquals(d, -(-d))
+    }
+
+    @Test
+    fun `round directions add component-wise - as a round direction`() {
+        val sum = RoundDirection(3.0, 4.0, 5.0) + RoundDirection(1.0, -2.0, 1.0)
+        assertIs<RoundDirection>(sum)
+        assertEquals(RoundDirection(4.0, 2.0, 6.0), sum)
+    }
+
+    @Test
+    fun `round directions subtract component-wise - as a round direction`() {
+        val difference = RoundDirection(3.0, 4.0, 5.0) - RoundDirection(1.0, -2.0, 1.0)
+        assertIs<RoundDirection>(difference)
+        assertEquals(RoundDirection(2.0, 6.0, 4.0), difference)
+    }
+
+    @Test
+    fun `a scalar scales every component - as a round direction`() {
+        val scaled = RoundDirection(3.0, 4.0, 5.0) * 2.0
+        assertIs<RoundDirection>(scaled)
+        assertEquals(RoundDirection(6.0, 8.0, 10.0), scaled)
+    }
+
+    @Test
+    fun `subtracting then adding back returns the round direction`() = sweep {
+        val a = roundDirection()
+        val b = roundDirection()
+        assertSameShape(a, (a - b) + b)
+    }
+
+    @Test
+    fun `a motion distributes over the sum`() = sweep {
+        val a = roundDirection()
+        val b = roundDirection()
+        val v = versor()
+        assertSameShape((a + b) * v, (a * v) + (b * v))
+    }
+
+    @Test
+    fun `scaling by minus one is negation`() = sweep {
+        val d = roundDirection()
+        assertSameShape(-d, d * -1.0)
+    }
+
+    @Test
+    fun `scaling commutes with a translation`() = sweep {
+        val d = roundDirection()
+        val s = coordinate()
+        val t = T(coordinate(), coordinate())
+        assertSameShape((d * t) * s, (d * s) * t)
     }
 }

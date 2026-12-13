@@ -167,7 +167,7 @@ internal object Boomr {
             shock++
         }
         val pieces = jsRound(debris * 48).toInt()
-        for (piece in 0 until pieces) {
+        repeat(pieces) {
             val start = floor((0.018 + rubbleSize * 0.055 + random.next() * duration * (0.04 + spread * 0.8)) * rate).toInt()
             val chunk = random.next()
             val life = (0.002 + chunk * 0.025) * (0.25 + rubbleSize * 2.5)

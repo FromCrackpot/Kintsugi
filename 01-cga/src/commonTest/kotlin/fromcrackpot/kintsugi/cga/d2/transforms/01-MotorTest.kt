@@ -1,7 +1,7 @@
 package fromcrackpot.kintsugi.cga.d2.transforms
 
 import fromcrackpot.kintsugi.cga.d2.shapes.primitives.FlatPoint
-import fromcrackpot.kintsugi.cga.d2.shapes.primitives.Direction
+import fromcrackpot.kintsugi.cga.d2.shapes.primitives.FlatDirection
 import fromcrackpot.kintsugi.cga.d2.exceptions.DegenerateMotorException
 import fromcrackpot.kintsugi.cga.deg
 import fromcrackpot.kintsugi.cga.rad
@@ -46,7 +46,7 @@ class MotorTest {
     @Test
     fun `R by 180 about an at-infinity center has no unitized form`() {
         // cos(90°) rounds to zero and the e43 part vanishes, leaving a zero weight norm.
-        assertFailsWith<DegenerateMotorException> { R(Direction(1.0, 0.0), 180.deg) }
+        assertFailsWith<DegenerateMotorException> { R(FlatDirection(1.0, 0.0), 180.deg) }
     }
 
     /* FACTORY: T */
@@ -64,6 +64,6 @@ class MotorTest {
 
     @Test
     fun `the T direction overload equals the component form`() {
-        assertEquals(T(3.0, 4.0), T(Direction(3.0, 4.0)))
+        assertEquals(T(3.0, 4.0), T(FlatDirection(3.0, 4.0)))
     }
 }

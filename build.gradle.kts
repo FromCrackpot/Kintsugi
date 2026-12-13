@@ -2,6 +2,7 @@ import org.jetbrains.dokka.gradle.DokkaExtension
 import org.jetbrains.dokka.gradle.engine.parameters.VisibilityModifier
 import org.jetbrains.dokka.gradle.engine.plugins.DokkaHtmlPluginParameters
 import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension
+import org.jetbrains.kotlin.gradle.tasks.KotlinCompilationTask
 
 plugins {
     alias(libs.plugins.kotlin.multiplatform) apply false
@@ -26,6 +27,8 @@ dokka {
     moduleName.set("Kintsugi")
 }
 
+fileTree("gradle/private") { include("*.gradle.kts"); exclude("*.init.gradle.kts") }.forEach { apply(from = it) }
+
 allprojects {
     plugins.withId("org.jetbrains.dokka") {
         val logo = rootProject.file("dokka/logo-icon.svg")
@@ -46,6 +49,11 @@ allprojects {
 }
 
 subprojects {
+    tasks.withType<KotlinCompilationTask<*>>().configureEach {
+        compilerOptions.allWarningsAsErrors.set(true)
+        compilerOptions.extraWarnings.set(true)
+    }
+
     val moduleName = name
     plugins.withId("maven-publish") {
         val ios = providers.gradleProperty("ios").isPresent

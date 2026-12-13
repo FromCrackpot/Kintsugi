@@ -1,5 +1,12 @@
 package fromcrackpot.kintsugi.cga.d2.shapes.primitives
 
+import fromcrackpot.kintsugi.cga.assertNear
+import fromcrackpot.kintsugi.cga.assertSameShape
+import fromcrackpot.kintsugi.cga.degenerate
+import fromcrackpot.kintsugi.cga.nonNullRoundPoint
+import fromcrackpot.kintsugi.cga.roundDirection
+import fromcrackpot.kintsugi.cga.roundPoint
+import fromcrackpot.kintsugi.cga.sweep
 import fromcrackpot.kintsugi.cga.d2.exceptions.AtInfinityException
 import fromcrackpot.kintsugi.cga.d2.exceptions.DegenerateCircleException
 import fromcrackpot.kintsugi.cga.d2.transforms.T
@@ -155,27 +162,36 @@ class RoundPointTest {
     }
 
     @Test
-    fun `point difference is the displacement between positions - as a direction`() {
+    fun `point difference is component-wise - as a round direction`() {
         val diff = RoundPoint(3.0, 4.0) - RoundPoint(1.0, 1.0)
-        assertIs<Direction>(diff)
-        assertEquals(Direction(2.0, 3.0), diff)
+        assertIs<RoundDirection>(diff)
+        assertEquals(RoundDirection(2.0, 3.0, aw = 11.5), diff)
     }
 
     @Test
-    fun `translating by the difference carries the other point onto this one`() {
-        val p = RoundPoint(1.0, 1.0)
-        val q = RoundPoint(3.0, 4.0)
-        assertEquals(q, p * T(q - p))
+    fun `the difference subtracts aw too`() {
+        assertEquals(RoundDirection(2.0, 3.0, aw = 98.0), RoundPoint(3.0, 4.0, 1.0, 99.0) - RoundPoint(1.0, 1.0))
     }
 
     @Test
-    fun `the round bulk takes no part in the difference`() {
-        assertEquals(Direction(2.0, 3.0), RoundPoint(3.0, 4.0, 1.0, 99.0) - RoundPoint(1.0, 1.0))
+    fun `the flat difference reads the round difference's position part`() = sweep {
+        val (p, q) = if (degenerate()) roundDirection() to roundDirection() else roundPoint() to nonNullRoundPoint()
+        assertSameShape(q.toFlat - p.toFlat, (q - p).toFlat)
     }
 
     @Test
-    fun `round directions difference to a flat direction`() {
-        assertEquals(Direction(2.0, 2.0), RoundDirection(3.0, 4.0) - RoundDirection(1.0, 2.0))
+    fun `translating by the flat difference carries the other point onto this one`() = sweep {
+        val p = roundPoint()
+        val q = roundPoint()
+        assertSameShape(q, p * T((q - p).toFlat))
+    }
+
+    @Test
+    fun `for two plain points the difference's aw is its vector dotted with their midpoint`() = sweep {
+        val p = roundPoint()
+        val q = roundPoint()
+        val d = q - p
+        assertNear(d.ax * (p.ax + q.ax) / 2 + d.ay * (p.ay + q.ay) / 2, d.aw, "aw of $d")
     }
 
     @Test

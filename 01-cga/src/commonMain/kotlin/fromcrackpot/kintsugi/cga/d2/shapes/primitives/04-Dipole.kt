@@ -111,7 +111,7 @@ public open class Dipole : Primitive {
      * @throws AtInfinityException when `center` lies at infinity.
      * @throws IllegalArgumentException when `attitude` rounds to zero length at the `SCALE` quantum.
      */
-    public constructor(center: FlatPoint, attitude: Direction, radius2: Double) {
+    public constructor(center: FlatPoint, attitude: FlatDirection, radius2: Double) {
         if (center.isAtInfinity) throw AtInfinityException("no dipole around a center at infinity: $center")
         require(round(attitude.norm) != 0.0) { "attitude must not round to zero: $attitude" }
         val cx = center.px

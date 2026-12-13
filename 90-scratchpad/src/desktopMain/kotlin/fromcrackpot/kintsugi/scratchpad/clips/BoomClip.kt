@@ -18,6 +18,7 @@ import fromcrackpot.kintsugi.scratchpad.sketches.Boom
 import fromcrackpot.kintsugi.scratchpad.sketches.brick
 import org.jetbrains.skia.EncodedImageFormat
 import java.io.File
+import java.util.Locale
 
 /* TUNING */
 
@@ -51,8 +52,9 @@ fun main() {
                 if (looped) return@drive
                 root = GroupNode(w.root.children, CROP)
                 Snapshot.sendApplyNotifications()
-                val png = scene.render().encodeToData(EncodedImageFormat.PNG)!!.bytes
-                frames.resolve("f%04d.png".format(count++)).writeBytes(png)
+                val encoded = scene.render().encodeToData(EncodedImageFormat.PNG)
+                val png = checkNotNull(encoded) { "PNG encoding failed" }.bytes
+                frames.resolve("f%04d.png".format(Locale.ROOT, count++)).writeBytes(png)
             },
             controls = { t, _ -> if (t >= HOLD) Controls(setOf(Key.Spacebar)) else Controls.NONE },
         )

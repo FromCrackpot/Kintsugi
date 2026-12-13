@@ -2,10 +2,9 @@ package fromcrackpot.kintsugi.brickit
 
 import fromcrackpot.kintsugi.brickit.entities.BALL_SPEED
 import fromcrackpot.kintsugi.brickit.entities.BRICK_FRAGMENTS
-import fromcrackpot.kintsugi.brickit.entities.Ball
 import fromcrackpot.kintsugi.cga.d2.shapes.composites.Polygon
 import fromcrackpot.kintsugi.cga.d2.shapes.composites.split
-import fromcrackpot.kintsugi.cga.d2.shapes.primitives.Direction
+import fromcrackpot.kintsugi.cga.d2.shapes.primitives.FlatDirection
 import fromcrackpot.kintsugi.cga.d2.shapes.primitives.FlatPoint
 import fromcrackpot.kintsugi.cga.d2.transforms.T
 import fromcrackpot.kintsugi.cga.d2.transforms.composites.times
@@ -48,7 +47,7 @@ class BrickDestructionTest {
     // full step from contact; velocity straight up so only the aimed brick is hit.
     private fun BrickIt.aimBallUpAt(x: Double) {
         ball *= T(x - ball.centroid.px, 96.5 - ball.centroid.py)
-        ball.velocity = Direction(0.0, BALL_SPEED)
+        ball.velocity = FlatDirection(0.0, BALL_SPEED)
     }
 
     @Test
@@ -65,7 +64,7 @@ class BrickDestructionTest {
         assertTrue(depth > 0.0, "scenario must penetrate; depth was $depth")
         assertTrue(world.bricks.children.none { it === target }, "the hit brick left the wall")
         assertTrue(world.bricks.children.any { it === steel }, "the unhit brick stayed")
-        assertEquals(Direction(0.0, -BALL_SPEED), world.ball.velocity)
+        assertEquals(FlatDirection(0.0, -BALL_SPEED), world.ball.velocity)
         // Time-exact continuation: overshoot mirrored, ball strictly below the wall by `depth`.
         assertEquals(FlatPoint(0.0, 96.5 + travel - 2.0 * depth), world.ball.centroid)
     }
@@ -93,7 +92,7 @@ class BrickDestructionTest {
         val depth = (96.5 + 8.0 + travel) - 105.0
         assertTrue(world.bricks.children.any { it === steel }, "steel survived the hit")
         assertEquals(3, world.bricks.children.size, "nothing left the wall")
-        assertEquals(Direction(0.0, -BALL_SPEED), world.ball.velocity)
+        assertEquals(FlatDirection(0.0, -BALL_SPEED), world.ball.velocity)
         assertEquals(FlatPoint(70.0, 96.5 + travel - 2.0 * depth), world.ball.centroid)
     }
 
@@ -105,7 +104,7 @@ class BrickDestructionTest {
         assertFailsWith<Restart>("the gold contact restarts the round") { step(world, DT) }
 
         assertEquals(3, world.bricks.children.size, "the discarded world's wall is untouched")
-        assertEquals(Direction(0.0, BALL_SPEED), world.ball.velocity, "no bounce ran — the step ended at the signal")
+        assertEquals(FlatDirection(0.0, BALL_SPEED), world.ball.velocity, "no bounce ran — the step ended at the signal")
     }
 
     /* CONTACT ORDER */
@@ -125,7 +124,7 @@ class BrickDestructionTest {
     // The step lands the ball's top-left corner at (-1, 122): a sliver past x = 0, a rise past y = 120. Depth 1 < 2.
     private fun BrickIt.landAcross(vx: Double) {
         ball *= T(7.0 - vx * DT - ball.centroid.px, 114.0 - BALL_SPEED * DT - ball.centroid.py)
-        ball.velocity = Direction(vx, BALL_SPEED)
+        ball.velocity = FlatDirection(vx, BALL_SPEED)
         step(this, DT)
     }
 
@@ -136,7 +135,7 @@ class BrickDestructionTest {
         world.landAcross(-300.0)
 
         assertEquals(3, world.bricks.children.size, "the far brick stayed")
-        assertEquals(Direction(300.0, -BALL_SPEED), world.ball.velocity, "both steel faces returned the ball")
+        assertEquals(FlatDirection(300.0, -BALL_SPEED), world.ball.velocity, "both steel faces returned the ball")
     }
 
     @Test
@@ -146,7 +145,7 @@ class BrickDestructionTest {
         world.landAcross(-300.0)
 
         assertEquals(1, world.bricks.children.count { it.gold })
-        assertEquals(Direction(300.0, -BALL_SPEED), world.ball.velocity)
+        assertEquals(FlatDirection(300.0, -BALL_SPEED), world.ball.velocity)
     }
 
     @Test
@@ -157,6 +156,6 @@ class BrickDestructionTest {
         world.landAcross(0.0)
 
         assertEquals(listOf(neighbour), world.bricks.children, "the neighbour stayed")
-        assertEquals(Direction(0.0, -BALL_SPEED), world.ball.velocity)
+        assertEquals(FlatDirection(0.0, -BALL_SPEED), world.ball.velocity)
     }
 }

@@ -5,7 +5,7 @@ import fromcrackpot.kintsugi.cga.assertSameShape
 import fromcrackpot.kintsugi.cga.subjectAndRegion
 import fromcrackpot.kintsugi.cga.sweep
 import fromcrackpot.kintsugi.cga.d2.shapes.primitives.FlatPoint
-import fromcrackpot.kintsugi.cga.d2.shapes.primitives.Direction
+import fromcrackpot.kintsugi.cga.d2.shapes.primitives.FlatDirection
 import fromcrackpot.kintsugi.cga.d2.shapes.composites.Polygon
 import fromcrackpot.kintsugi.cga.d2.shapes.composites.unaryMinus
 import fromcrackpot.kintsugi.cga.d2.exceptions.NonConvexPolygonException
@@ -56,7 +56,7 @@ class PenetrationTest {
         val penetration = assertNotNull(Polygon.Rectangle(FlatPoint(-2.0, 4.0), FlatPoint(2.0, 6.0)) onCollide wall)
         assertSame(wall.edges[3], penetration.edge)
         assertEquals(2.0, penetration.depth, 1e-12)
-        assertEquals(Direction(1.0, 0.0), penetration.normal)
+        assertEquals(FlatDirection(1.0, 0.0), penetration.normal)
     }
 
     @Test
@@ -65,7 +65,7 @@ class PenetrationTest {
         val penetration = assertNotNull(Polygon.Rectangle(FlatPoint(-3.0, -1.0), FlatPoint(2.0, 2.0)) onCollide wall)
         assertSame(wall.edges[3], penetration.edge)
         assertEquals(3.0, penetration.depth, 1e-12)
-        assertEquals(Direction(1.0, 0.0), penetration.normal)
+        assertEquals(FlatDirection(1.0, 0.0), penetration.normal)
     }
 
     /*
@@ -87,7 +87,7 @@ class PenetrationTest {
         val penetration = assertNotNull(straddler onCollide box)
         assertSame(box.edges[2], penetration.edge)
         assertEquals(1.0, penetration.depth, 1e-12)
-        assertEquals(Direction(0.0, 1.0), penetration.normal)
+        assertEquals(FlatDirection(0.0, 1.0), penetration.normal)
     }
 
     @Test
@@ -96,7 +96,7 @@ class PenetrationTest {
         val penetration = assertNotNull(Polygon.Rectangle(FlatPoint(4.0, 7.0), FlatPoint(6.0, 9.0)) onCollide box)
         assertSame(box.edges[2], penetration.edge)
         assertEquals(3.0, penetration.depth, 1e-12)
-        assertEquals(Direction(0.0, 1.0), penetration.normal)
+        assertEquals(FlatDirection(0.0, 1.0), penetration.normal)
     }
 
     @Test
@@ -105,10 +105,10 @@ class PenetrationTest {
         // the same loop retreats it down and back inside (deepest protrusion).
         val out = assertNotNull(straddler onCollide box)
         assertEquals(1.0, out.depth, 1e-12)
-        assertEquals(Direction(0.0, 1.0), out.normal)
+        assertEquals(FlatDirection(0.0, 1.0), out.normal)
         val back = assertNotNull(straddler onCollide wall)
         assertEquals(2.0, back.depth, 1e-12)
-        assertEquals(Direction(0.0, -1.0), back.normal)
+        assertEquals(FlatDirection(0.0, -1.0), back.normal)
     }
 
     /*
@@ -130,7 +130,7 @@ class PenetrationTest {
         val penetration = assertNotNull(Polygon.Rectangle(FlatPoint(-2.0, 4.0), FlatPoint(2.0, 6.0)) onEscape box)
         assertSame(box.edges[3], penetration.edge)
         assertEquals(2.0, penetration.depth, 1e-12)
-        assertEquals(Direction(1.0, 0.0), penetration.normal)
+        assertEquals(FlatDirection(1.0, 0.0), penetration.normal)
     }
 
     @Test
@@ -139,7 +139,7 @@ class PenetrationTest {
         val penetration = assertNotNull(Polygon.Rectangle(FlatPoint(-3.0, -1.0), FlatPoint(2.0, 2.0)) onEscape box)
         assertSame(box.edges[3], penetration.edge)
         assertEquals(3.0, penetration.depth, 1e-12)
-        assertEquals(Direction(1.0, 0.0), penetration.normal)
+        assertEquals(FlatDirection(1.0, 0.0), penetration.normal)
     }
 
     /*
@@ -161,7 +161,7 @@ class PenetrationTest {
         val penetration = assertNotNull(straddler onEscape wall)
         assertSame(wall.edges[0], penetration.edge)
         assertEquals(1.0, penetration.depth, 1e-12)
-        assertEquals(Direction(0.0, 1.0), penetration.normal)
+        assertEquals(FlatDirection(0.0, 1.0), penetration.normal)
     }
 
     @Test
@@ -169,7 +169,7 @@ class PenetrationTest {
         val penetration = assertNotNull(Polygon.Rectangle(FlatPoint(4.0, 7.0), FlatPoint(6.0, 9.0)) onEscape wall)
         assertSame(wall.edges[0], penetration.edge)
         assertEquals(3.0, penetration.depth, 1e-12)
-        assertEquals(Direction(0.0, 1.0), penetration.normal)
+        assertEquals(FlatDirection(0.0, 1.0), penetration.normal)
     }
 
     /*
@@ -221,10 +221,10 @@ class PenetrationTest {
         assertNull(-diamond onEscape wall)
         val out = assertNotNull(-straddler onCollide box)
         assertEquals(1.0, out.depth, 1e-12)
-        assertEquals(Direction(0.0, 1.0), out.normal)
+        assertEquals(FlatDirection(0.0, 1.0), out.normal)
         val back = assertNotNull(-straddler onEscape box)
         assertEquals(2.0, back.depth, 1e-12)
-        assertEquals(Direction(0.0, -1.0), back.normal)
+        assertEquals(FlatDirection(0.0, -1.0), back.normal)
     }
 
     /*

@@ -3,9 +3,8 @@ package fromcrackpot.kintsugi.brickit
 import androidx.compose.ui.input.key.Key
 import fromcrackpot.kintsugi.brickit.entities.PADDLE_SPEED
 import fromcrackpot.kintsugi.brickit.entities.PADDLE_Y
-import fromcrackpot.kintsugi.brickit.entities.Paddle
 import fromcrackpot.kintsugi.cga.d2.shapes.composites.Polygon
-import fromcrackpot.kintsugi.cga.d2.shapes.primitives.Direction
+import fromcrackpot.kintsugi.cga.d2.shapes.primitives.FlatDirection
 import fromcrackpot.kintsugi.cga.d2.shapes.primitives.FlatPoint
 import fromcrackpot.kintsugi.cga.d2.transforms.T
 import fromcrackpot.kintsugi.cga.d2.transforms.composites.times
@@ -45,14 +44,14 @@ class SidekickTest {
         val world = world()
         // Beside the paddle's right face (edge at 50), 2 units of gap; drifting right slower than the paddle.
         world.placeBall(60.0, PADDLE_Y)
-        world.ball.velocity = Direction(100.0, 0.0)
+        world.ball.velocity = FlatDirection(100.0, 0.0)
 
         step(world)
 
         val travel = 100.0 * DT
         val depth = (50.0 + PADDLE_SPEED * DT) - (60.0 - 8.0 + travel)
         assertTrue(depth > 0.0, "scenario must penetrate; depth was $depth")
-        assertEquals(Direction(100.0, 0.0), world.ball.velocity, "receding contact: the push lane keeps the velocity")
+        assertEquals(FlatDirection(100.0, 0.0), world.ball.velocity, "receding contact: the push lane keeps the velocity")
         assertEquals(FlatPoint(60.0 + travel + depth, PADDLE_Y), world.ball.centroid, "resolved by one depth along the normal")
     }
 
@@ -60,7 +59,7 @@ class SidekickTest {
     fun `a sustained push shoves step after step without re-reflecting — the ratchet cannot arm`() {
         val world = world()
         world.placeBall(60.0, PADDLE_Y)
-        world.ball.velocity = Direction(100.0, 0.0)
+        world.ball.velocity = FlatDirection(100.0, 0.0)
         step(world)
         val shoved = world.ball.velocity
 
@@ -76,18 +75,18 @@ class SidekickTest {
         // Paddle pinned at the right wall (right edge at 400); ball approaching its left face.
         world.paddle *= T(350.0 - world.paddle.x, 0.0)
         world.placeBall(294.0, PADDLE_Y)
-        world.ball.velocity = Direction(100.0, 0.0)
+        world.ball.velocity = FlatDirection(100.0, 0.0)
 
         step(world)
 
         assertEquals(FlatPoint(350.0, PADDLE_Y), world.paddle.centroid, "the clamp cancels the push")
-        assertEquals(Direction(-100.0, 0.0), world.ball.velocity, "plain static reflection — no paddle speed imparted")
+        assertEquals(FlatDirection(-100.0, 0.0), world.ball.velocity, "plain static reflection — no paddle speed imparted")
     }
 
     @Test
     fun `a top-face return reads where the paddle is - never how fast it moves`() {
         // Same top-face hit; one paddle slides right underneath, the other already stands where the slide ends.
-        val incoming = Direction(300.0, -300.0)
+        val incoming = FlatDirection(300.0, -300.0)
         val still = world().apply { paddle *= T(PADDLE_SPEED * DT, 0.0); placeBall(20.0, -212.0); ball.velocity = incoming }
         val sliding = world().apply { placeBall(20.0, -212.0); ball.velocity = incoming }
 

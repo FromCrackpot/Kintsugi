@@ -9,8 +9,8 @@ import kotlin.math.roundToLong
 
 /* DRAW EVENTS */
 
-internal sealed class DrawEvent {
-    abstract fun format(): String
+internal sealed interface DrawEvent {
+    fun format(): String
 
     data class Rect(
         val left: Float,
@@ -20,7 +20,7 @@ internal sealed class DrawEvent {
         val argb: Int,
         val style: PaintingStyle,
         val strokeWidth: Float,
-    ) : DrawEvent() {
+    ) : DrawEvent {
         override fun format(): String {
             val width = right - left
             val height = bottom - top
@@ -37,7 +37,7 @@ internal sealed class DrawEvent {
         val strokeWidth: Float,
         val dashed: Boolean = false,
         val cap: StrokeCap = StrokeCap.Butt,
-    ) : DrawEvent() {
+    ) : DrawEvent {
         override fun format(): String {
             val base = "line    p1=(${fmt(x1)}, ${fmt(y1)}) p2=(${fmt(x2)}, ${fmt(y2)})  stroke=${hex(argb)} w=${fmt(strokeWidth)}"
             // Conditional suffixes (mirroring `dash=on`): default Butt cap prints nothing, so every
@@ -59,7 +59,7 @@ internal sealed class DrawEvent {
         val style: PaintingStyle,
         val strokeWidth: Float,
         val dashed: Boolean = false,
-    ) : DrawEvent() {
+    ) : DrawEvent {
         override fun format(): String =
             "circle  c=(${fmt(cx)}, ${fmt(cy)}) r=${fmt(radius)}  ${paintLabel(style, argb, strokeWidth, dashed)}"
     }
@@ -77,7 +77,7 @@ internal sealed class DrawEvent {
         val style: PaintingStyle,
         val strokeWidth: Float,
         val dashed: Boolean = false,
-    ) : DrawEvent() {
+    ) : DrawEvent {
         override fun format(): String {
             val width = right - left
             val height = bottom - top

@@ -5,9 +5,9 @@ import fromcrackpot.kintsugi.cga.shape
 import fromcrackpot.kintsugi.cga.sweep
 import fromcrackpot.kintsugi.cga.versor
 import fromcrackpot.kintsugi.cga.d2.shapes.primitives.FlatPoint
-import fromcrackpot.kintsugi.cga.d2.shapes.primitives.Direction
+import fromcrackpot.kintsugi.cga.d2.shapes.primitives.FlatDirection
 import fromcrackpot.kintsugi.cga.d2.shapes.primitives.Line
-import fromcrackpot.kintsugi.cga.d2.operations.products.times
+import fromcrackpot.kintsugi.cga.d2.shapes.primitives.times
 import fromcrackpot.kintsugi.cga.d2.transforms.primitives.times
 import fromcrackpot.kintsugi.cga.deg
 import kotlin.test.Test
@@ -112,9 +112,9 @@ class VersorTest {
 
     @Test
     fun `translator motors compose with the scaled-velocity idiom`() {
-        // `T(velocity * dt)`: the homogeneous FlatPoint * Double scales the free vector before
+        // `T(velocity * dt)`: `FlatDirection * Double` scales the free vector before
         // it becomes the translator's generator.
-        val velocity = Direction(30.0, 40.0)
+        val velocity = FlatDirection(30.0, 40.0)
         assertEquals(FlatPoint(4.0, 6.0), FlatPoint(1.0, 2.0) * T(velocity * 0.1))
     }
 

@@ -32,6 +32,7 @@ public infix fun FlatPoint.join(other: FlatPoint): Line = Line(
  * Returns the line through the flat point and the round point. Its normal points to the left of
  * the travel from the flat point to the round point.
  *
+ * - Swapping the operands gives the same line.
  * - Coincident operands give the all-zero line, not an error.
  *
  * @receiver The flat point.
@@ -52,6 +53,9 @@ ROUND POINT
  * `RoundPoint join FlatPoint => Line`<br>
  * Returns the line through both points. Its normal points to the left of the travel from the flat
  * point to the round point.
+ *
+ * - Swapping the operands gives the same line.
+ * - Coincident operands give the all-zero line, not an error.
  *
  * @receiver The round point.
  * @param flatPoint The flat point.

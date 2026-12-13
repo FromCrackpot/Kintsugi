@@ -8,7 +8,6 @@ import fromcrackpot.kintsugi.scenegraph.nodes.composites.PolygonNode
 import fromcrackpot.kintsugi.scenegraph.nodes.primitives.FlatPointNode
 import fromcrackpot.kintsugi.scenegraph.style.ShapeColor
 import fromcrackpot.kintsugi.scenegraph.style.ShapeStyle
-import fromcrackpot.kintsugi.scenegraph.worldBorder
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith

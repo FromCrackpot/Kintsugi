@@ -1,22 +1,25 @@
 package fromcrackpot.kintsugi.svg
 
-import fromcrackpot.kintsugi.scenegraph.nodes.GroupNode
-
 /**
  * The violation of the `/v1` format by a document or scene. It is the sealed base of every failure
  * the module's entry points raise.
  *
  * - One catch covers "this text does not load". Only XML well-formedness errors fall outside.
+ *
+ * @param message The full message, naming the failed condition.
+ * @param cause The failure behind this one, or `null`.
  */
 public sealed class SvgFormatException(message: String, cause: Throwable? = null) : RuntimeException(message, cause)
 
-private fun at(location: String?): String = location?.let { " at $it" } ?: ""
+internal fun at(location: String?): String = location?.let { " at $it" }.orEmpty()
 
 /**
  * The rejection of an SVG element outside the `/v1` vocabulary.
  *
  * - Thrown for a child outside `<rect>`, `<circle>`, `<line>`, `<polygon>`, `<polyline>`, `<g>`, `<use>`.
  * - Thrown for a document whose root element is not `<svg>`.
+ *
+ * @param location The element's position in the document, or `null` when the reader has none.
  */
 public class UnsupportedSvgElementException(
     /** The offending element's local name, without brackets or namespace prefix. */
@@ -41,6 +44,9 @@ public class MissingViewBoxException :
  *
  * - A rectangle needs `x`, `y`, `width`, `height`, positive extents, and no rounded corners.
  * - A flat point (`k:type="flat-point"`) needs a square of positive side, its marker size.
+ *
+ * @param reason The failed condition, quoted in the message.
+ * @param location The element's position in the document, or `null` when the reader has none.
  */
 public class MalformedRectException(
     reason: String,
@@ -51,6 +57,9 @@ public class MalformedRectException(
  * The rejection of a `<line k:type="line">` missing part of its geometry.
  *
  * - Needs all of `x1`, `y1`, `x2`, `y2`. Coincident points parse into a degenerate line, kept as data.
+ *
+ * @param reason The failed condition, quoted in the message.
+ * @param location The element's position in the document, or `null` when the reader has none.
  */
 public class MalformedLineException(
     reason: String,
@@ -61,6 +70,9 @@ public class MalformedLineException(
  * The rejection of a bare `<line>` that builds no segment.
  *
  * - Needs all of `x1`, `y1`, `x2`, `y2`, naming two distinct points.
+ *
+ * @param reason The failed condition, quoted in the message.
+ * @param location The element's position in the document, or `null` when the reader has none.
  */
 public class MalformedSegmentException(
     reason: String,
@@ -71,26 +83,39 @@ public class MalformedSegmentException(
  * The rejection of a `<polygon>` whose points close no polygon.
  *
  * - Missing or non-numeric `points`, an odd coordinate count, or a vertex list `Polygon` rejects.
+ *
+ * @param reason The failed condition, quoted in the message.
+ * @param location The element's position in the document, or `null` when the reader has none.
+ * @param cause The failure behind the rejection, such as `Polygon`'s own, or `null`.
  */
 public class MalformedPolygonException(
     reason: String,
     location: String? = null,
-) : SvgFormatException("Malformed <polygon>: $reason" + at(location))
+    cause: Throwable? = null,
+) : SvgFormatException("Malformed <polygon>: $reason" + at(location), cause)
 
 /**
  * The rejection of a `<polyline>` whose points chain into no polyline.
  *
  * - Missing or non-numeric `points`, an odd coordinate count, or a vertex list `Polyline` rejects.
+ *
+ * @param reason The failed condition, quoted in the message.
+ * @param location The element's position in the document, or `null` when the reader has none.
+ * @param cause The failure behind the rejection, such as `Polyline`'s own, or `null`.
  */
 public class MalformedPolylineException(
     reason: String,
     location: String? = null,
-) : SvgFormatException("Malformed <polyline>: $reason" + at(location))
+    cause: Throwable? = null,
+) : SvgFormatException("Malformed <polyline>: $reason" + at(location), cause)
 
 /**
  * The rejection of a `<circle>` with no usable radius.
  *
  * - Thrown for a missing or non-positive `r`. An imaginary circle persists with a positive `r` and `k:flags`.
+ *
+ * @param reason The failed condition, quoted in the message.
+ * @param location The element's position in the document, or `null` when the reader has none.
  */
 public class MalformedCircleException(
     reason: String,
@@ -101,6 +126,9 @@ public class MalformedCircleException(
  * The rejection of a round-point `<circle>` (`k:type="round-point"`) with no usable marker size.
  *
  * - Thrown for a missing or non-positive `r`, which on a round point is the marker's radius.
+ *
+ * @param reason The failed condition, quoted in the message.
+ * @param location The element's position in the document, or `null` when the reader has none.
  */
 public class MalformedRoundPointException(
     reason: String,
@@ -113,6 +141,9 @@ public class MalformedRoundPointException(
  * - Without `k:attitude`, it needs exactly two distinct round-point `<circle>` children, in orientation order.
  * - With `k:attitude`, it needs exactly one round-point child. The attitude needs two numbers and a non-zero length.
  * - Only the connector `<line>` may accompany them. The carrier must be closed.
+ *
+ * @param reason The failed condition, quoted in the message.
+ * @param location The element's position in the document, or `null` when the reader has none.
  */
 public class MalformedDipoleException(
     reason: String,
@@ -133,6 +164,8 @@ public class MalformedViewBoxException(
  * The rejection of a paint value outside the `/v1` color grammar.
  *
  * - Accepts `none`, hex colors, `rgb()` and `rgba()`. Named colors, `currentColor`, `url()` and `hsl()` are rejected.
+ *
+ * @param location The element's position in the document, or `null` when the reader has none.
  */
 public class UnsupportedPaintException(
     /** The paint text exactly as it appeared in the attribute. */
@@ -144,6 +177,9 @@ public class UnsupportedPaintException(
  * The rejection of a `<use>` that doesn't fit the format's external-template form.
  *
  * - `href` must name an external document. `width` and `height` are rejected, since templates never scale.
+ *
+ * @param reason The failed condition, quoted in the message.
+ * @param location The element's position in the document, or `null` when the reader has none.
  */
 public class MalformedUseException(
     reason: String,
@@ -154,6 +190,8 @@ public class MalformedUseException(
  * The absence of a template document a `<use>` references.
  *
  * - [scanSvgRefs] lists the documents a layout needs, so they can all be fetched before parsing.
+ *
+ * @param location The element's position in the document, or `null` when the reader has none.
  */
 public class MissingTemplateException(
     /** The referenced document path: the `<use>` element's `href` up to any `#`. */
@@ -165,6 +203,9 @@ public class MissingTemplateException(
  * The rejection of a template document that violates the template size contract.
  *
  * - A template must declare `width` and `height` equal to its viewBox extents.
+ *
+ * @param reason The failed condition, quoted in the message.
+ * @param location The element's position in the document, or `null` when the reader has none.
  */
 public class MalformedTemplateException(
     reason: String,

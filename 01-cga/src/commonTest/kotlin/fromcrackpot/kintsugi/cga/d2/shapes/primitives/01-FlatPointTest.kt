@@ -40,8 +40,8 @@ class FlatPointTest {
      */
 
     @Test
-    fun `Direction produces a flat point at infinity`() {
-        val d = Direction(3.0, 4.0)
+    fun `FlatDirection produces a flat point at infinity`() {
+        val d = FlatDirection(3.0, 4.0)
         assertEquals(3.0, d.px)
         assertEquals(4.0, d.py)
         assertEquals(0.0, d.pz)
@@ -49,18 +49,18 @@ class FlatPointTest {
     }
 
     @Test
-    fun `Direction preserves magnitude - not unitized`() {
-        assertEquals(5.0, Direction(3.0, 4.0).norm)
+    fun `FlatDirection preserves magnitude - not unitized`() {
+        assertEquals(5.0, FlatDirection(3.0, 4.0).norm)
     }
 
     @Test
-    fun `Direction equals the equivalent at-infinity flat point`() {
-        assertEquals(FlatPoint(3.0, 4.0, pz = 0.0), Direction(3.0, 4.0))
+    fun `FlatDirection equals the equivalent at-infinity flat point`() {
+        assertEquals(FlatPoint(3.0, 4.0, pz = 0.0), FlatDirection(3.0, 4.0))
     }
 
     @Test
-    fun `Direction toRound is a round point at infinity`() {
-        val r = Direction(1.0, 2.0).toRound
+    fun `FlatDirection toRound is a round point at infinity`() {
+        val r = FlatDirection(1.0, 2.0).toRound
         assertEquals(1.0, r.ax)
         assertEquals(2.0, r.ay)
         assertEquals(0.0, r.az)
@@ -104,9 +104,9 @@ class FlatPointTest {
     }
 
     @Test
-    fun `attitude of a Direction is the zero element`() {
+    fun `attitude of a FlatDirection is the zero element`() {
         // A weightless flat (pz = 0) has zero attitude
-        assertEquals(RoundPoint(0.0, 0.0, 0.0, 0.0), Direction(3.0, 4.0).attitude)
+        assertEquals(RoundPoint(0.0, 0.0, 0.0, 0.0), FlatDirection(3.0, 4.0).attitude)
     }
 
     @Test
@@ -145,8 +145,8 @@ class FlatPointTest {
     @Test
     fun `point difference is the displacement from the other point - as a direction`() {
         val diff = FlatPoint(3.0, 4.0) - FlatPoint(1.0, 1.0)
-        assertIs<Direction>(diff)
-        assertEquals(Direction(2.0, 3.0), diff)
+        assertIs<FlatDirection>(diff)
+        assertEquals(FlatDirection(2.0, 3.0), diff)
     }
 
     @Test
@@ -158,21 +158,21 @@ class FlatPointTest {
 
     @Test
     fun `equal points difference to the zero direction`() {
-        assertEquals(Direction(0.0, 0.0), FlatPoint(3.0, 4.0) - FlatPoint(3.0, 4.0))
+        assertEquals(FlatDirection(0.0, 0.0), FlatPoint(3.0, 4.0) - FlatPoint(3.0, 4.0))
     }
 
     @Test
     fun `two points at infinity difference as free vectors through the same form`() {
-        val a: FlatPoint = Direction(3.0, 4.0)
+        val a: FlatPoint = FlatDirection(3.0, 4.0)
         val b: FlatPoint = FlatPoint(1.0, 2.0, pz = 0.0)
-        assertEquals(Direction(2.0, 2.0), a - b)
-        assertEquals(Direction(2.0, 2.0), Direction(3.0, 4.0) - Direction(1.0, 2.0))
+        assertEquals(FlatDirection(2.0, 2.0), a - b)
+        assertEquals(FlatDirection(2.0, 2.0), FlatDirection(3.0, 4.0) - FlatDirection(1.0, 2.0))
     }
 
     @Test
     fun `a position and a point at infinity have no difference`() {
         val position = FlatPoint(1.0, 2.0)
-        val direction: FlatPoint = Direction(3.0, 4.0)
+        val direction: FlatPoint = FlatDirection(3.0, 4.0)
         assertFailsWith<AtInfinityException> { direction - position }
         assertFailsWith<AtInfinityException> { position - direction }
     }

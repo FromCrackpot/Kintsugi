@@ -2,7 +2,7 @@ package fromcrackpot.kintsugi.cga.d2.shapes.primitives
 
 import fromcrackpot.kintsugi.cga.cached
 import fromcrackpot.kintsugi.cga.d2.exceptions.AtInfinityException
-import fromcrackpot.kintsugi.cga.d2.exceptions.FiniteDirectionException
+import fromcrackpot.kintsugi.cga.d2.exceptions.FiniteFlatDirectionException
 import fromcrackpot.kintsugi.cga.round
 import kotlin.math.sqrt
 
@@ -10,7 +10,7 @@ import kotlin.math.sqrt
  * A weighted position in the plane, or a free vector when at infinity.
  *
  * - Finite points are unitized, so [px] and [py] are the Euclidean coordinates.
- * - A weight that rounds to zero puts the point at infinity, as a free vector (see [Direction]).
+ * - A weight that rounds to zero puts the point at infinity, as a free vector (see [FlatDirection]).
  * - Stored raw. [equals] and [hashCode] round at the `SCALE` quantum.
  */
 public open class FlatPoint : Primitive {
@@ -94,22 +94,22 @@ public open class FlatPoint : Primitive {
     /**
      * This position lifted to a [RoundPoint]. At infinity, the round weight and bulk are zero.
      */
-    public val toRound: RoundPoint by cached {
+    public open val toRound: RoundPoint by cached {
         if (isAtInfinity) RoundPoint(px, py, 0.0, 0.0)
         else RoundPoint(px, py, pz, (px * px + py * py) / 2.0)
     }
 
     /**
-     * This free vector as a [Direction], with its weight stored as exact `0.0`. A [Direction]
+     * This free vector as a [FlatDirection], with its weight stored as exact `0.0`. A [FlatDirection]
      * returns itself.
      *
-     * @throws FiniteDirectionException when this point is finite.
+     * @throws FiniteFlatDirectionException when this point is finite.
      */
-    public val toDirection: Direction by cached {
+    public val toFlatDirection: FlatDirection by cached {
         when {
-            this is Direction -> this
-            isAtInfinity -> Direction(px, py)
-            else -> throw FiniteDirectionException(this)
+            this is FlatDirection -> this
+            isAtInfinity -> FlatDirection(px, py)
+            else -> throw FiniteFlatDirectionException(this)
         }
     }
 
@@ -117,7 +117,7 @@ public open class FlatPoint : Primitive {
      * Compares the three components rounded at the `SCALE` quantum.
      *
      * - A point at infinity never equals a finite one. At-infinity magnitudes compare as data.
-     * - A [Direction] and a plain [FlatPoint] compare by components. Other subclasses never equal a plain one.
+     * - A [FlatDirection] and a plain [FlatPoint] compare by components. Other subclasses never equal a plain one.
      *
      * @param other The object to compare against.
      * @return `true` when [other] shares this identity domain and every rounded component matches.
@@ -126,8 +126,8 @@ public open class FlatPoint : Primitive {
         if (this === other) return true
         if (other == null) return false
         val compatible = other::class == this::class
-                || (this::class == FlatPoint::class && other::class == Direction::class)
-                || (this::class == Direction::class && other::class == FlatPoint::class)
+                || (this::class == FlatPoint::class && other::class == FlatDirection::class)
+                || (this::class == FlatDirection::class && other::class == FlatPoint::class)
         if (!compatible) return false
         other as FlatPoint
         return _px == other._px
@@ -153,7 +153,7 @@ public open class FlatPoint : Primitive {
 }
 
 /**
- * `FlatPoint - FlatPoint => Direction`<br>
+ * `FlatPoint - FlatPoint => FlatDirection`<br>
  * Returns the free vector from [other] to this point. It is the displacement that carries [other]
  * onto this point.
  *
@@ -164,9 +164,9 @@ public open class FlatPoint : Primitive {
  * @return The raw direction from [other] to this point.
  * @throws AtInfinityException when exactly one of the points lies at infinity.
  */
-public operator fun FlatPoint.minus(other: FlatPoint): Direction {
+public operator fun FlatPoint.minus(other: FlatPoint): FlatDirection {
     if (isAtInfinity != other.isAtInfinity) {
         throw AtInfinityException("no displacement between a position and a point at infinity: $this, $other")
     }
-    return Direction(px - other.px, py - other.py)
+    return FlatDirection(px - other.px, py - other.py)
 }

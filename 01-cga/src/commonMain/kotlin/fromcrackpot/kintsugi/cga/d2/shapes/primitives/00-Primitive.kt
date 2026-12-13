@@ -1,7 +1,6 @@
 package fromcrackpot.kintsugi.cga.d2.shapes.primitives
 
 import fromcrackpot.kintsugi.cga.d2.shapes.Shape
-import fromcrackpot.kintsugi.cga.d2.shapes.composites.Composite
 
 /**
  * Marker for a shape that is itself a CGA element: [FlatPoint], [Line], [RoundPoint], [Dipole],

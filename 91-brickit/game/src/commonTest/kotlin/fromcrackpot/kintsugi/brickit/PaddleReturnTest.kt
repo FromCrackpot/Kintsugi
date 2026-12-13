@@ -2,12 +2,11 @@ package fromcrackpot.kintsugi.brickit
 
 import fromcrackpot.kintsugi.brickit.entities.BALL_SPEED
 import fromcrackpot.kintsugi.brickit.entities.PADDLE_MAX_TILT
-import fromcrackpot.kintsugi.brickit.entities.Paddle
 import fromcrackpot.kintsugi.cga.Angle
 import fromcrackpot.kintsugi.cga.d2.shapes.composites.Polygon
 import fromcrackpot.kintsugi.cga.d2.shapes.composites.RectSide.BOTTOM
 import fromcrackpot.kintsugi.cga.d2.shapes.composites.get
-import fromcrackpot.kintsugi.cga.d2.shapes.primitives.Direction
+import fromcrackpot.kintsugi.cga.d2.shapes.primitives.FlatDirection
 import fromcrackpot.kintsugi.cga.d2.shapes.primitives.FlatPoint
 import fromcrackpot.kintsugi.cga.d2.transforms.R
 import fromcrackpot.kintsugi.cga.d2.transforms.T
@@ -49,7 +48,7 @@ class PaddleReturnTest {
     private fun BrickIt.tilt(): Angle = paddle.edges[BOTTOM].attitude.angle
 
     // One step from (x, y): the travel lands the ball in contact.
-    private fun hit(velocity: Direction, x: Double, y: Double, prepare: BrickIt.() -> Unit = {}): BrickIt =
+    private fun hit(velocity: FlatDirection, x: Double, y: Double, prepare: BrickIt.() -> Unit = {}): BrickIt =
         world().apply {
             prepare()
             ball *= T(x - ball.x, y - ball.y)
@@ -58,25 +57,25 @@ class PaddleReturnTest {
         }
 
     // The start x whose travel lands the ball at `hitOffset` of the extent.
-    private fun landingAt(hitOffset: Double, velocity: Direction): Double = hitOffset * EXTENT - velocity.px * DT
+    private fun landingAt(hitOffset: Double, velocity: FlatDirection): Double = hitOffset * EXTENT - velocity.px * DT
 
-    private fun onTop(hitOffset: Double, velocity: Direction): BrickIt = hit(velocity, landingAt(hitOffset, velocity), -212.0)
+    private fun onTop(hitOffset: Double, velocity: FlatDirection): BrickIt = hit(velocity, landingAt(hitOffset, velocity), -212.0)
 
-    private fun underneath(hitOffset: Double, velocity: Direction): BrickIt = hit(velocity, landingAt(hitOffset, velocity), -248.0)
+    private fun underneath(hitOffset: Double, velocity: FlatDirection): BrickIt = hit(velocity, landingAt(hitOffset, velocity), -248.0)
 
     /* RETURN */
 
     @Test
     fun `a top-face hit returns by the hit point - whatever the incoming heading`() {
-        for (incoming in listOf(Direction(300.0, -300.0), Direction(-300.0, -300.0), Direction(0.0, -SPEED))) {
+        for (incoming in listOf(FlatDirection(300.0, -300.0), FlatDirection(-300.0, -300.0), FlatDirection(0.0, -SPEED))) {
             val w = onTop(0.5, incoming)
-            assertEquals(Direction(TIP_VX * 0.5, BALL_SPEED), w.ball.velocity, "halfway to the right tip (incoming $incoming)")
+            assertEquals(FlatDirection(TIP_VX * 0.5, BALL_SPEED), w.ball.velocity, "halfway to the right tip (incoming $incoming)")
         }
     }
 
     @Test
     fun `the ball leaves at once - landed clear of the face`() {
-        val w = onTop(0.5, Direction(300.0, -300.0))
+        val w = onTop(0.5, FlatDirection(300.0, -300.0))
 
         // Travel 2.5 → 0.5 deep into the level face; landed 2·depth back along the normal.
         assertEquals(FlatPoint(29.0, -213.5), w.ball.centroid)
@@ -84,19 +83,19 @@ class PaddleReturnTest {
 
     @Test
     fun `the further from the centre the more sideways - mirrored left and right`() {
-        val incoming = Direction(300.0, -300.0)
+        val incoming = FlatDirection(300.0, -300.0)
 
-        assertEquals(Direction(TIP_VX * 0.25, BALL_SPEED), onTop(0.25, incoming).ball.velocity)
-        assertEquals(Direction(TIP_VX * 0.75, BALL_SPEED), onTop(0.75, incoming).ball.velocity)
-        assertEquals(Direction(TIP_VX * -0.25, BALL_SPEED), onTop(-0.25, incoming).ball.velocity)
-        assertEquals(Direction(TIP_VX * -0.75, BALL_SPEED), onTop(-0.75, incoming).ball.velocity)
+        assertEquals(FlatDirection(TIP_VX * 0.25, BALL_SPEED), onTop(0.25, incoming).ball.velocity)
+        assertEquals(FlatDirection(TIP_VX * 0.75, BALL_SPEED), onTop(0.75, incoming).ball.velocity)
+        assertEquals(FlatDirection(TIP_VX * -0.25, BALL_SPEED), onTop(-0.25, incoming).ball.velocity)
+        assertEquals(FlatDirection(TIP_VX * -0.75, BALL_SPEED), onTop(-0.75, incoming).ball.velocity)
     }
 
     @Test
     fun `the vertical speed is constant - so the shallower the return the faster the ball`() {
         var speed = 0.0
         for (hitOffset in listOf(0.0, 0.25, 0.5, 0.75)) {
-            val v = onTop(hitOffset, Direction(300.0, -300.0)).ball.velocity
+            val v = onTop(hitOffset, FlatDirection(300.0, -300.0)).ball.velocity
             assertEquals(round(BALL_SPEED), round(v.py), "vertical speed (hit offset $hitOffset)")
             assertTrue(hypot(v.px, v.py) > speed, "faster than the steeper return before it (hit offset $hitOffset)")
             speed = hypot(v.px, v.py)
@@ -105,9 +104,9 @@ class PaddleReturnTest {
 
     @Test
     fun `a dead-centre hit returns straight up off a paddle that stays level`() {
-        val w = onTop(0.0, Direction(300.0, -300.0))
+        val w = onTop(0.0, FlatDirection(300.0, -300.0))
 
-        assertEquals(Direction(0.0, BALL_SPEED), w.ball.velocity)
+        assertEquals(FlatDirection(0.0, BALL_SPEED), w.ball.velocity)
         repeat(5) {
             step(w)
             assertEquals(0.rad, round(w.tilt()), "no side to dip")
@@ -116,26 +115,26 @@ class PaddleReturnTest {
 
     @Test
     fun `a bottom-face hit returns down and toward the centre`() {
-        val incoming = Direction(300.0, 300.0)
+        val incoming = FlatDirection(300.0, 300.0)
 
-        assertEquals(Direction(TIP_VX * -0.5, -BALL_SPEED), underneath(0.5, incoming).ball.velocity, "right half: down and leftward")
-        assertEquals(Direction(TIP_VX * 0.5, -BALL_SPEED), underneath(-0.5, incoming).ball.velocity, "left half: down and rightward")
-        assertEquals(Direction(0.0, -BALL_SPEED), underneath(0.0, incoming).ball.velocity, "centre: straight down")
+        assertEquals(FlatDirection(TIP_VX * -0.5, -BALL_SPEED), underneath(0.5, incoming).ball.velocity, "right half: down and leftward")
+        assertEquals(FlatDirection(TIP_VX * 0.5, -BALL_SPEED), underneath(-0.5, incoming).ball.velocity, "left half: down and rightward")
+        assertEquals(FlatDirection(0.0, -BALL_SPEED), underneath(0.0, incoming).ball.velocity, "centre: straight down")
     }
 
     @Test
     fun `a tilted paddle still returns by the hit point - not off its tilted axis`() {
-        val w = hit(Direction(0.0, -SPEED), x = 0.0, y = -212.0) { paddle *= R(paddle.centroid, -10.deg) }
+        val w = hit(FlatDirection(0.0, -SPEED), x = 0.0, y = -212.0) { paddle *= R(paddle.centroid, -10.deg) }
 
         assertNotEquals(0.rad, round(w.tilt()), "scenario: the paddle is still tilted at contact")
-        assertEquals(Direction(0.0, BALL_SPEED), w.ball.velocity, "dead centre: straight up all the same")
+        assertEquals(FlatDirection(0.0, BALL_SPEED), w.ball.velocity, "dead centre: straight up all the same")
     }
 
     /* TILT */
 
     @Test
     fun `the hit end dips through the servo - reaches max tilt - and the paddle levels off`() {
-        val w = onTop(0.5, Direction(300.0, -300.0))
+        val w = onTop(0.5, FlatDirection(300.0, -300.0))
         val returned = w.ball.velocity
 
         assertEquals(0.rad, round(w.tilt()), "no snap: the paddle is still level on the contact step")
@@ -158,7 +157,7 @@ class PaddleReturnTest {
     @Test
     fun `a swat pushes the ball along at most - never a second return`() {
         for (x in listOf(20.0, 40.0, 54.0)) {
-            val w = hit(Direction(300.0, 300.0), x, -248.0)
+            val w = hit(FlatDirection(300.0, 300.0), x, -248.0)
             val returned = w.ball.velocity
             assertTrue(returned.px < 0.0 && returned.py < 0.0, "down and inward (x = $x)")
 
@@ -176,17 +175,17 @@ class PaddleReturnTest {
 
     @Test
     fun `a side hit is a plain bounce that arms the tilt`() {
-        val w = hit(Direction(-300.0, 0.0), x = 60.0, y = -230.0)
+        val w = hit(FlatDirection(-300.0, 0.0), x = 60.0, y = -230.0)
 
-        assertEquals(Direction(300.0, 0.0), w.ball.velocity, "plain reflection")
+        assertEquals(FlatDirection(300.0, 0.0), w.ball.velocity, "plain reflection")
         assertEquals(PADDLE_MAX_TILT * -1.0, w.paddle.tiltTarget, "the servo will dip the right end")
     }
 
     @Test
     fun `a receding contact pushes without a return or a tilt`() {
-        val w = hit(Direction(0.0, 300.0), x = 20.0, y = -218.0) // 4 units into the top face, moving up and out
+        val w = hit(FlatDirection(0.0, 300.0), x = 20.0, y = -218.0) // 4 units into the top face, moving up and out
 
-        assertEquals(Direction(0.0, 300.0), w.ball.velocity, "push lane: velocity untouched")
+        assertEquals(FlatDirection(0.0, 300.0), w.ball.velocity, "push lane: velocity untouched")
         assertEquals(0.rad, w.paddle.tiltTarget, "a receding contact never arms the tilt")
     }
 }

@@ -46,7 +46,7 @@ private class TestWorld(
     val scenery = sceneryNode
     val members = memberNodes.map { Probe(it) }.toMutableList()
     var solo = Probe(soloNode)
-    var updates = mutableListOf<Pair<Double, Input>>()
+    val updates = mutableListOf<Pair<Double, Input>>()
 
     context(step: Step)
     override fun update() {

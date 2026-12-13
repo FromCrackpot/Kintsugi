@@ -16,7 +16,7 @@ import fromcrackpot.kintsugi.cga.d2.shapes.composites.Polyline
 import fromcrackpot.kintsugi.cga.d2.shapes.composites.Segment
 import fromcrackpot.kintsugi.cga.d2.shapes.primitives.Circle
 import fromcrackpot.kintsugi.cga.d2.shapes.primitives.Dipole
-import fromcrackpot.kintsugi.cga.d2.shapes.primitives.Direction
+import fromcrackpot.kintsugi.cga.d2.shapes.primitives.FlatDirection
 import fromcrackpot.kintsugi.cga.d2.shapes.primitives.FlatPoint
 import fromcrackpot.kintsugi.cga.d2.shapes.primitives.Line
 import fromcrackpot.kintsugi.cga.d2.shapes.primitives.Primitive
@@ -75,14 +75,14 @@ class DilatorTest {
     @Test
     fun `D throws on a non-positive scale about an at-infinity center`() {
         // dz = 0 there, so the ctor alone would accept it as a translator.
-        assertFailsWith<DegenerateDilatorException> { D(Direction(1.0, 0.0), -0.5) }
+        assertFailsWith<DegenerateDilatorException> { D(FlatDirection(1.0, 0.0), -0.5) }
     }
 
     @Test
     fun `D about an at-infinity center is a translator`() {
         // dz = 0, dw = (1 + σ)/2 ⇒ a translation by 2·(1 − σ)/(1 + σ)·(3, 0) = (2, 0) for σ = 1/2.
         // These are the same components as T(2, 0).
-        assertEquals(Dilator(0.0, 1.0, 0.0, 1.0), D(Direction(3.0, 0.0), 0.5))
+        assertEquals(Dilator(0.0, 1.0, 0.0, 1.0), D(FlatDirection(3.0, 0.0), 0.5))
     }
 
     /* COMPOSITION */

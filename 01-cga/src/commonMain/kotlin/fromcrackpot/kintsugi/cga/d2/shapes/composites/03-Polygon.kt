@@ -5,7 +5,7 @@ import fromcrackpot.kintsugi.cga.cached
 import fromcrackpot.kintsugi.cga.d2.exceptions.DegeneratePolygonException
 import fromcrackpot.kintsugi.cga.d2.exceptions.InsideOutPolygonException
 import fromcrackpot.kintsugi.cga.d2.exceptions.NonConvexPolygonException
-import fromcrackpot.kintsugi.cga.d2.shapes.primitives.Direction
+import fromcrackpot.kintsugi.cga.d2.shapes.primitives.FlatDirection
 import fromcrackpot.kintsugi.cga.d2.shapes.primitives.FlatPoint
 import fromcrackpot.kintsugi.cga.d2.shapes.primitives.minus
 import fromcrackpot.kintsugi.cga.narrowed
@@ -274,7 +274,7 @@ public fun Polygon.split(n: Int = 2): List<Polygon> {
 }
 
 // ⌈n/2⌉ : ⌊n/2⌋ by area, cut ⟂ the longest edge; among equal edges, one ∥ the previous cut makes cuts alternate.
-private fun Polygon.bisected(n: Int, previous: Direction?): List<Polygon> {
+private fun Polygon.bisected(n: Int, previous: FlatDirection?): List<Polygon> {
     if (n == 1) return listOf(this)
     val axis = cutAxis(previous)
     val target = signedArea * ((n + 1) / 2) / n
@@ -290,18 +290,18 @@ private fun Polygon.bisected(n: Int, previous: Direction?): List<Polygon> {
     return below.bisected((n + 1) / 2, axis) + above.bisected(n / 2, axis)
 }
 
-private fun Polygon.cutAxis(previous: Direction?): Direction {
+private fun Polygon.cutAxis(previous: FlatDirection?): FlatDirection {
     val sides = vertices.indices.map { i -> vertices[(i + 1) % vertices.size] - vertices[i] }
     val longest = sides.maxOf { round(it.norm) }
     val ties = sides.filter { round(it.norm) == longest }
     val side = previous?.let { p -> ties.firstOrNull {
         round((it.px * p.px + it.py * p.py) / it.norm) == 0.0 }
     } ?: ties.first()
-    return Direction(side.px / side.norm, side.py / side.norm)
+    return FlatDirection(side.px / side.norm, side.py / side.norm)
 }
 
 // Sutherland–Hodgman against `sign·(p·axis − offset) ≤ 0`; a crossing rounding onto a kept vertex is dropped.
-private fun Polygon.clipped(axis: Direction, offset: Double, sign: Double): List<FlatPoint> {
+private fun Polygon.clipped(axis: FlatDirection, offset: Double, sign: Double): List<FlatPoint> {
     val kept = mutableListOf<FlatPoint>()
     fun keep(p: FlatPoint) {
         if (kept.lastOrNull() != p) kept += p

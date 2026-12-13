@@ -3,12 +3,12 @@ package fromcrackpot.kintsugi.gameengine.entity.kinetics
 import fromcrackpot.kintsugi.cga.d2.exceptions.DegeneratePolygonException
 import fromcrackpot.kintsugi.cga.d2.exceptions.DegeneratePolylineException
 import fromcrackpot.kintsugi.cga.d2.operations.products.dot
-import fromcrackpot.kintsugi.cga.d2.operations.products.times
 import fromcrackpot.kintsugi.cga.d2.operations.queries.Penetration
 import fromcrackpot.kintsugi.cga.d2.shapes.Shape
-import fromcrackpot.kintsugi.cga.d2.shapes.primitives.Direction
+import fromcrackpot.kintsugi.cga.d2.shapes.primitives.FlatDirection
 import fromcrackpot.kintsugi.cga.d2.shapes.primitives.minus
 import fromcrackpot.kintsugi.cga.d2.shapes.primitives.plus
+import fromcrackpot.kintsugi.cga.d2.shapes.primitives.times
 import fromcrackpot.kintsugi.cga.d2.transforms.F
 import fromcrackpot.kintsugi.cga.d2.transforms.T
 import fromcrackpot.kintsugi.cga.d2.transforms.primitives.times
@@ -25,7 +25,7 @@ public class Bounce(
     /** The resolved penetration: the violated edge, the depth past it, and the way out. */
     public val penetration: Penetration,
     /** The violated collider's velocity, in model units per second. Zero, a static collider, when omitted. */
-    public val colliderVelocity: Direction = Direction(0.0, 0.0),
+    public val colliderVelocity: FlatDirection = FlatDirection(0.0, 0.0),
 )
 
 /**
@@ -35,7 +35,7 @@ public class Bounce(
  * @param colliderVelocity The collider's velocity. Zero, a static collider, by default.
  * @return The bounce.
  */
-public fun bounce(penetration: Penetration, colliderVelocity: Direction = Direction(0.0, 0.0)): Bounce =
+public fun bounce(penetration: Penetration, colliderVelocity: FlatDirection = FlatDirection(0.0, 0.0)): Bounce =
     Bounce(penetration, colliderVelocity)
 
 /**

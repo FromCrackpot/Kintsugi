@@ -8,6 +8,7 @@ move them. The types are immutable and joined by operators:
   `onCollide`, `onEscape`, `gap`, `coerceOut`, `coerceIn` and `coerceOn`;
 - the containment operator `in`/`!in`;
 - the orientation flip `-`;
+- the direction arithmetic `+`, `-` and `* Double`, and the point difference `-`;
 - the transform action `*`.
 
 The algebra is conformal GA over the null basis `e1..e4`: `e1` and `e2` Euclidean, `e3`
@@ -26,6 +27,39 @@ the operation preconditions whose violation would otherwise pass silently:
 - an operand at infinity where a position is needed throws `AtInfinityException`.
 
 Where the out-of-contract answer is the algebra's own, the operation documents it instead.
+
+# Package fromcrackpot.kintsugi.cga.d2.shapes.primitives
+
+The five primitives (`FlatPoint`, `Line`, `RoundPoint`, `Dipole`, `Circle`) and the two direction
+types. `FlatDirection` is the `FlatPoint` guaranteed to lie at infinity, and `RoundDirection` the
+`RoundPoint`. Each stores its weight as exact `0.0`. `toRound` and `toFlat` convert each one to the
+other's class.
+
+## Direction arithmetic
+
+The directions are vectors. Both types add, subtract, negate and scale component by component,
+and every result stays at infinity. On a `RoundDirection`, `aw` takes part in every operation.
+Subtracting two points gives the direction from the second point to the first, in the points'
+own class. Finite points have no other arithmetic. A position has no magnitude to scale and no
+heading to reverse.
+
+| Pairing | Result |
+|---------|--------|
+| `FlatDirection + FlatDirection`<br>`FlatDirection - FlatDirection` | the `FlatDirection` sum or difference |
+| `-FlatDirection` | the `FlatDirection` with the same length and the reversed heading |
+| `FlatDirection * Double` | the `FlatDirection` scaled by the factor. A negative factor also reverses the heading |
+| `RoundDirection + RoundDirection`<br>`RoundDirection - RoundDirection` | the `RoundDirection` sum or difference, `aw` included |
+| `-RoundDirection` | the `RoundDirection` with the reversed heading and the negated `aw` |
+| `RoundDirection * Double` | the `RoundDirection` scaled by the factor, `aw` included |
+| `FlatPoint - FlatPoint` | the `FlatDirection` from the second point to the first |
+| `RoundPoint - RoundPoint` | the `RoundDirection` difference. Its `toFlat` runs from the second point to the first, and its `aw` is the difference of the two `aw` |
+
+The flat difference is the flat part of the round one, `(q - p).toFlat == q.toFlat - p.toFlat`.
+For two plain points, the round difference's `aw` places their perpendicular bisector. It is the
+line of points whose dot product with the direction equals `aw`.
+
+Degenerate inputs: a finite point and a point at infinity have no difference, and subtracting one
+from the other throws `AtInfinityException`. Two points at infinity subtract as directions.
 
 # Package fromcrackpot.kintsugi.cga.d2.transforms
 
@@ -49,11 +83,14 @@ angles, scales and mirror lines.
 
 | Factory | Result |
 |---------|--------|
-| `T(dx, dy)`<br>`T(direction)` | the translating `Motor`, by `(dx, dy)` or by a `Direction`'s free vector |
+| `T(dx, dy)`<br>`T(direction)` | the translating `Motor`, by `(dx, dy)` or by a `FlatDirection`'s free vector |
 | `R(center, angle)` | the `Motor` rotating counter-clockwise by the angle about the center |
 | `F(line)` | the `Flector` reflecting across the line |
 | `G(line, glide)` | the `Flector` reflecting across the line, then gliding `glide` units along it |
 | `D(center, scale)` | the `Dilator` scaling by `scale` about the center: contracting below `1`, expanding above |
+
+`T` takes a `FlatDirection` only. A point difference feeds it as the displacement between the two
+points: `p * T(q - p) == q` for flat points, and `p * T((q - p).toFlat) == q` for round ones.
 
 Degenerate inputs:
 
@@ -146,20 +183,10 @@ rounded-coincident, and so can vertices a contraction brings that close. The cha
 The algebra tier: infix operators over the shapes that return geometry or a `Double`, raw at full
 precision. The segment-bounded meets return `null` on a miss.
 
-- scalar multiplication (`*`);
 - the inner-product family (`dot`);
 - join (`join`, the wedge `∧`) and meet (`meet`, the antiwedge `∨`);
 - the two interior products: contraction (`contract`, the bulk contraction `a ∨ b^★`) and
   expansion (`expand`, the weight expansion `a ∧ b^☆`).
-
-## Scalar multiplication
-
-The homogeneous `*` scales a flat point's components raw. A finite point comes back at the same
-position, since the factor cancels on re-unitization. A direction scales in magnitude.
-
-| Pairing | Result |
-|---------|--------|
-| `FlatPoint * Double` | the scaled flat point, as the receiver's class. A finite point keeps its position; a direction is scaled |
 
 ## The `dot` family
 
@@ -186,6 +213,10 @@ circle probes negative everywhere. An inside-out circle negates every component,
 against one negates. At-infinity operands reduce the bilinear form to a directional pairing with
 no distance reading.
 
+The two same-grade rows are duals. A `RoundPoint`'s right dual is the circle centered on it, its
+squared radius negated. `p dot q` equals minus the `Circle dot Circle` of the two points' duals. For
+plain points, `−½·d²` becomes the `½·d²` of two zero-radius circles.
+
 ## The `join` family
 
 `join` is the wedge `∧`: grades add, and two operands join into the higher-grade primitive through
@@ -200,6 +231,13 @@ result.
 | `Dipole join RoundPoint`<br>`RoundPoint join Dipole` | the `Circle` through the dipole's endpoints and the point |
 | `Segment join RoundPoint`<br>`RoundPoint join Segment` | the `Circle` through the segment's endpoints and the point |
 
+Joins of round operands are dual to meets. `(a join b)^★` equals `a^★ meet b^★`, the meet of the
+operands' right duals. A `RoundPoint`'s dual is the circle centered on it, its squared radius
+negated. A `RoundDirection`'s dual is the line it places. A `Dipole`'s dual is another dipole. So
+`Circle meet Circle` is the dual of `RoundPoint join RoundPoint`. `Line meet Line`,
+`Line meet Circle` and `Line meet Dipole` are the duals of joins with directions. A point result
+agrees up to orientation only, since a point stores none.
+
 Degenerate inputs:
 
 - Coincident flat points collapse to the all-zero `Line`.
@@ -211,7 +249,8 @@ Degenerate inputs:
 ## The `meet` family
 
 `meet` is the antiwedge `∨`: grades reduce, and two operands meet in the lower-grade primitive
-where they intersect.
+where they intersect. Meets of lines and circles are dual to joins of round operands. The `join`
+family gives the law.
 
 | Pairing | Result |
 |---------|--------|
@@ -238,14 +277,20 @@ higher-grade receiver and orthogonal to the argument contracted away.
 
 | Pairing | Result |
 |---------|--------|
-| `Line contract RoundPoint` | the `Dipole` on the line centered at the point's perpendicular foot, imaginary off the line |
-| `Circle contract RoundPoint` | the `Dipole` where the circle crosses its radical axis with the point, imaginary on a miss |
-| `Line contract FlatPoint` | the line's running direction, as an at-infinity `RoundPoint` |
-| `Circle contract FlatPoint` | the circle's tangent bearing at the point, as an at-infinity `RoundPoint` |
-| `Line contract Dipole` | the `RoundPoint` where the line crosses the endpoints' perpendicular bisector |
-| `Circle contract Dipole` | the pairing `RoundPoint` on the endpoints' perpendicular bisector |
-| `Dipole contract RoundPoint` | the swap-circle's center as a `RoundPoint`, squared radius negated |
+| `Line contract RoundPoint` | the `Dipole` on the line centered at the point's perpendicular foot, imaginary for a plain point off the line; for an imaginary point, real where the circle of its radius crosses the line |
+| `Circle contract RoundPoint` | the `Dipole` on the radical axis of the circle and the point, imaginary for a plain point off the circle; for an imaginary point, real where the circle of its radius crosses the circle |
+| `Line contract FlatPoint` | the line's running direction, as a `RoundDirection` |
+| `Circle contract FlatPoint` | the circle's tangent bearing at the point, as a `RoundDirection` |
+| `Line contract Dipole` | the center of the circle through the endpoints centered on the line, squared radius negated |
+| `Circle contract Dipole` | the center of the circle through the endpoints crossing the circle at right angles, squared radius negated |
+| `Dipole contract RoundPoint` | the center of the circle through the point whose inversion swaps the endpoints, squared radius negated |
 | `FlatPoint contract RoundPoint` | the flat point's position, sized by minus the squared distance to the point |
+
+Each contraction is the expansion with swapped operands, read through the right antidual.
+`(a contract b)^☆` equals `b expand a`. A `RoundPoint` result stores no orientation, so there the
+two agree up to orientation. A sized round point is the center of the circle that the expansion
+returns, its squared radius negated. A `RoundDirection` result places the line that the expansion
+returns. It is the line of points whose dot product with the direction equals `aw`.
 
 Degenerate inputs: a point at infinity collapses `Line contract RoundPoint`, which throws
 `DegenerateDipoleException`. Every `RoundPoint`-valued contraction is total: degenerate cases come
@@ -254,7 +299,8 @@ back at infinity, kept raw.
 ## The `expand` family
 
 `expand` is the weight expansion `a ∧ b^☆`: grades raise, and the result contains the lower-grade
-receiver and is orthogonal to the argument expanded onto.
+receiver and is orthogonal to the argument expanded onto. Each expansion is the right antidual of
+the contraction with swapped operands, up to sign. The `contract` family gives the law.
 
 | Pairing | Result |
 |---------|--------|

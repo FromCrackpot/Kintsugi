@@ -630,12 +630,12 @@ class RoundTripSvgTest {
     }
 
     @Test fun `zero-radius dipole round-trips through the center form`() {
-        val dipole = Dipole(FlatPoint(10.0, -20.0), Direction(3.0, 4.0), 0.0)
+        val dipole = Dipole(FlatPoint(10.0, -20.0), FlatDirection(3.0, 4.0), 0.0)
         assertEquals(dipole, assertCenterFormRoundTrip(DipoleNode(dipole)))
     }
 
     @Test fun `zero-radius dipole orientation survives the center form`() {
-        val forward = Dipole(FlatPoint(10.0, -20.0), Direction(3.0, 4.0), 0.0)
+        val forward = Dipole(FlatPoint(10.0, -20.0), FlatDirection(3.0, 4.0), 0.0)
         val forwardRT = assertCenterFormRoundTrip(DipoleNode(forward))
         val reverseRT = assertCenterFormRoundTrip(DipoleNode(-forward))
         assertNotEquals(forwardRT, reverseRT)
@@ -655,7 +655,7 @@ class RoundTripSvgTest {
     @Test fun `center form round-trips tags and an authored dash`() {
         assertCenterFormRoundTrip(
             DipoleNode(
-                Dipole(FlatPoint(0.0, 0.0), Direction(1.0, 0.0), 0.0),
+                Dipole(FlatPoint(0.0, 0.0), FlatDirection(1.0, 0.0), 0.0),
                 ShapeStyle.DIPOLE.copy(dash = ShapeDash(listOf(3.0, 1.0), offset = 0.5)),
                 tags = setOf("portal"),
             )

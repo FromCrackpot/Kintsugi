@@ -1,7 +1,6 @@
 package fromcrackpot.kintsugi.cga.d2.shapes.composites
 
 import fromcrackpot.kintsugi.cga.d2.shapes.Shape
-import fromcrackpot.kintsugi.cga.d2.shapes.primitives.Primitive
 
 /**
  * Marker for a shape built from blades by composition: [Segment], [Polyline] and [Polygon]. It is

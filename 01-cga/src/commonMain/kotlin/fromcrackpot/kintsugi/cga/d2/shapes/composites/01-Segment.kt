@@ -99,7 +99,7 @@ public open class Segment internal constructor(
      *
      * - Always `false` for a segment built from two finite plain points.
      */
-    public val isImaginary: Boolean get() = if (liftedRadius2 != null) false else d.isImaginary
+    public val isImaginary: Boolean get() = liftedRadius2 == null && d.isImaginary
 
     /** The midpoint of the endpoints. It degenerates at infinity. See [Dipole.center]. */
     public val center: RoundPoint get() = d.center
@@ -173,7 +173,7 @@ public open class Segment internal constructor(
     /**
      * The canonical representative of this segment, the same for both orientations.
      *
-     * - Returns `this` when already canonical. Otherwise the endpoints swap.
+     * - Returns `this` when already canonical. Otherwise, the endpoints swap.
      */
     public open val canonical: Segment by cached {
         val dc = d.canonical

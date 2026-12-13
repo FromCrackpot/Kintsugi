@@ -15,4 +15,5 @@ fun main() {
     }
 }
 
+@OptIn(ExperimentalWasmJsInterop::class)
 private fun embed(type: String, message: String?): Unit = js("window.brickitEmbed?.(type, message)")

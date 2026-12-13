@@ -16,7 +16,6 @@ import fromcrackpot.kintsugi.brickit.generated.resources.Res
 import fromcrackpot.kintsugi.cga.d2.operations.constraints.coerceIn
 import fromcrackpot.kintsugi.cga.d2.operations.constraints.coerceOn
 import fromcrackpot.kintsugi.cga.d2.operations.products.dot
-import fromcrackpot.kintsugi.cga.d2.operations.products.times
 import fromcrackpot.kintsugi.cga.d2.operations.queries.invoke
 import fromcrackpot.kintsugi.cga.d2.operations.queries.onCollide
 import fromcrackpot.kintsugi.cga.d2.operations.queries.onEscape
@@ -24,8 +23,9 @@ import fromcrackpot.kintsugi.cga.d2.shapes.composites.Polygon
 import fromcrackpot.kintsugi.cga.d2.shapes.composites.RectSide.BOTTOM
 import fromcrackpot.kintsugi.cga.d2.shapes.composites.RectSide.TOP
 import fromcrackpot.kintsugi.cga.d2.shapes.composites.get
-import fromcrackpot.kintsugi.cga.d2.shapes.primitives.Direction
+import fromcrackpot.kintsugi.cga.d2.shapes.primitives.FlatDirection
 import fromcrackpot.kintsugi.cga.d2.shapes.primitives.FlatPoint
+import fromcrackpot.kintsugi.cga.d2.shapes.primitives.times
 import fromcrackpot.kintsugi.cga.d2.transforms.T
 import fromcrackpot.kintsugi.cga.d2.transforms.composites.times
 import fromcrackpot.kintsugi.cga.round
@@ -143,7 +143,7 @@ class BrickIt(assets: BrickItAssets) : World(SceneBounds(ARENA)) {
             // Decide whether the ball is really hitting the paddle,
             // or whether the paddle moved into a ball that was already leaving.
             val hit = ball.velocity dot p.normal < 0.0
-            // Normalized impact offset from the paddle centre [-1, 1]
+            // Normalized impact offset from the paddle center [-1, 1]
             val hitOffset = ((ball.x - paddle.x) / ballPaddleExtent).coerceIn(-1.0, 1.0)
 
             ball *= bounce(p)
@@ -156,14 +156,14 @@ class BrickIt(assets: BrickItAssets) : World(SceneBounds(ARENA)) {
             // The underside counts up to a full charge, a side charges at once, both play the ball;
             // a long face returns by the hit point at constant vertical speed: outward on top, inward underneath
             when (p.edge) {
-                paddle.edges[TOP] -> ball.velocity = Direction(PADDLE_TIP_VX * hitOffset, BALL_SPEED)
+                paddle.edges[TOP] -> ball.velocity = FlatDirection(PADDLE_TIP_VX * hitOffset, BALL_SPEED)
                 paddle.edges[BOTTOM] -> {
                     ball = ball.withCharge((ball.charge + 1).coerceAtMost(FULL_CHARGE))
                     ball.loose = false
-                    ball.velocity = Direction(-PADDLE_TIP_VX * hitOffset, -BALL_SPEED)
+                    ball.velocity = FlatDirection(-PADDLE_TIP_VX * hitOffset, -BALL_SPEED)
                 }
                 else -> {
-                    ball = ball.withCharge(FULL_CHARGE);
+                    ball = ball.withCharge(FULL_CHARGE)
                     ball.loose = false
                 }
             }

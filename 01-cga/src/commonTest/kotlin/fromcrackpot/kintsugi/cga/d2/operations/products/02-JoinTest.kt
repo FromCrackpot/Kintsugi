@@ -1,8 +1,13 @@
 package fromcrackpot.kintsugi.cga.d2.operations.products
 
+import fromcrackpot.kintsugi.cga.assertSameShape
 import fromcrackpot.kintsugi.cga.d2.shapes.primitives.*
 import fromcrackpot.kintsugi.cga.d2.exceptions.DegenerateCircleException
 import fromcrackpot.kintsugi.cga.d2.exceptions.DegenerateDipoleException
+import fromcrackpot.kintsugi.cga.dipole
+import fromcrackpot.kintsugi.cga.nonNullRoundPoint
+import fromcrackpot.kintsugi.cga.roundDirection
+import fromcrackpot.kintsugi.cga.sweep
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -145,4 +150,31 @@ class JoinTest {
         val rp = RoundPoint(5.0, 7.0)
         assertEquals(fp join rp, rp join fp)
     }
+
+    /*
+    DUALITY
+    */
+
+    @Test
+    fun `the right dual of a join is the meet of the duals`() = sweep {
+        val p = nonNullRoundPoint()
+        val q = nonNullRoundPoint()
+        val r = roundDirection()
+        val s = roundDirection()
+        val dipole = dipole()
+        assertSameShape(dual(p) meet dual(q), dual(p join q))
+        assertSameShape(dual(r) meet dual(p), dual(r join p))
+        assertSameShape(dual(r) meet dual(s), dualAtInfinity(r join s))
+        assertSameShape(dual(r) meet dual(dipole), dual(dipole join r))
+    }
 }
+
+private fun dual(a: RoundPoint): Circle = Circle(cx = a.ax, cy = a.ay, cz = -a.aw, cw = -a.az)
+
+private fun dual(a: RoundDirection): Line = Line(gx = a.ax, gy = a.ay, gz = -a.aw)
+
+private fun dual(d: Dipole): Dipole = Dipole(gx = d.gy, gy = -d.gx, gz = d.pz, px = -d.py, py = d.px, pz = -d.gz)
+
+private fun dualAtInfinity(d: Dipole): FlatPoint = FlatPoint(px = -d.py, py = d.px, pz = -d.gz)
+
+private fun dual(c: Circle): RoundPoint = RoundPoint(ax = c.cx, ay = c.cy, az = -c.cw, aw = -c.cz)

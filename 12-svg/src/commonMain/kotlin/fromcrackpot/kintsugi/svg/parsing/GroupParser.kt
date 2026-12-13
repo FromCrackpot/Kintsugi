@@ -5,6 +5,7 @@ import fromcrackpot.kintsugi.scenegraph.nodes.GroupNode
 import fromcrackpot.kintsugi.scenegraph.nodes.Node
 import fromcrackpot.kintsugi.svg.KATTR_TYPE
 import fromcrackpot.kintsugi.svg.KTYPE_DIPOLE
+import fromcrackpot.kintsugi.svg.at
 import fromcrackpot.kintsugi.svg.kAttr
 import fromcrackpot.kintsugi.svg.warn
 import nl.adaptivity.xmlutil.XmlReader
@@ -31,7 +32,7 @@ internal fun XmlReader.parseGElement(viewBox: SceneBounds, inherited: InheritedS
         return parseDipoleGroup(viewBox, inherited.child(readInheritedStyle(loc)), loc)
     }
     if (kType != null) {
-        warn("unknown k:type=\"$kType\" on <g>${loc?.let { " at $it" } ?: ""}; treating as a group")
+        warn("unknown k:type=\"$kType\" on <g>${at(loc)}; treating as a group")
     }
     val childInherited = inherited.child(readInheritedStyle(loc))
     val nested = parseGroupChildren(

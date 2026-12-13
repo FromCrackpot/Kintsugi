@@ -16,6 +16,7 @@ import fromcrackpot.kintsugi.svg.KFLAG_IMAGINARY
 import fromcrackpot.kintsugi.svg.KTYPE_LINE
 import fromcrackpot.kintsugi.svg.MalformedLineException
 import fromcrackpot.kintsugi.svg.MalformedSegmentException
+import fromcrackpot.kintsugi.svg.at
 import fromcrackpot.kintsugi.svg.attrAsDouble
 import fromcrackpot.kintsugi.svg.decodeSegment
 import fromcrackpot.kintsugi.svg.kAttr
@@ -52,7 +53,7 @@ internal fun XmlReader.parseLineElement(viewBox: SceneBounds, inherited: Inherit
         return lineFrom(x1, y1, x2, y2, style, tags, viewBox, loc)
     }
     if (kType != null) {
-        warn("unknown k:type=\"$kType\" on <line>${loc?.let { " at $it" } ?: ""}; treating as a segment")
+        warn("unknown k:type=\"$kType\" on <line>${at(loc)}; treating as a segment")
     }
     return segmentFrom(x1, y1, x2, y2, kAttr(KATTR_FLAGS), style, tags, viewBox, loc)
 }

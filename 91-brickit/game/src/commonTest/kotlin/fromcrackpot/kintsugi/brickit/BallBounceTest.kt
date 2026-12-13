@@ -1,9 +1,8 @@
 package fromcrackpot.kintsugi.brickit
 
-import fromcrackpot.kintsugi.brickit.entities.Ball
 import fromcrackpot.kintsugi.cga.d2.shapes.composites.Polygon
 import fromcrackpot.kintsugi.cga.d2.shapes.primitives.FlatPoint
-import fromcrackpot.kintsugi.cga.d2.shapes.primitives.Direction
+import fromcrackpot.kintsugi.cga.d2.shapes.primitives.FlatDirection
 import fromcrackpot.kintsugi.cga.d2.transforms.T
 import fromcrackpot.kintsugi.cga.d2.transforms.composites.times
 import fromcrackpot.kintsugi.scenegraph.nodes.composites.PolygonNode
@@ -44,7 +43,7 @@ class BallBounceTest {
         val travel = v.px * DT
         val depth = (391.5 + 8.0 + travel) - 400.0
         assertTrue(depth > 0.0, "scenario must penetrate; depth was $depth")
-        assertEquals(Direction(-v.px, v.py), world.ball.velocity)
+        assertEquals(FlatDirection(-v.px, v.py), world.ball.velocity)
         // Time-exact continuation: overshoot mirrored, ball strictly inside by `depth`.
         assertEquals(FlatPoint(391.5 + travel - 2.0 * depth, v.py * DT), world.ball.centroid)
     }
@@ -60,7 +59,7 @@ class BallBounceTest {
             step(world, 0.0) // the old double-flip trigger: a penetration surviving into a zero-dt step
             step(world, DT)
             assertEquals(reflected, world.ball.velocity)
-            assertTrue(world.ball.vertices.all { it.px <= 400.0 }, "ball drifted past the wall")
+            assertTrue(world.ball.vertices.all { vertex -> vertex.px <= 400.0 }, "ball drifted past the wall")
         }
     }
 

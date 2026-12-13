@@ -326,7 +326,7 @@ internal object Bfxr {
                 }
 
                 var superSample = 0.0
-                for (j in 0 until 8) {
+                repeat(8) {
                     phase++
                     if (phase >= periodTemp) {
                         phase -= periodTemp

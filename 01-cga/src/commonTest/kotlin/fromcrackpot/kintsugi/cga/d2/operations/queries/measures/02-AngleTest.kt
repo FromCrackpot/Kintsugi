@@ -12,8 +12,6 @@ import kotlin.test.assertEquals
 
 class AngleTest {
 
-    private val EPS = 1e-12
-
     // Directions read off the attitude (−gy, gx).
     private val dirX = Line(0.0, -1.0, 0.0)   // runs along +x
     private val dirY = Line(1.0, 0.0, 0.0)    // runs along +y
@@ -81,5 +79,9 @@ class AngleTest {
         assertEquals(0.0, (Line(0.0, 0.0, 5.0) angleTo dirX).radians)
         assertEquals(0.0, (Line(0.0, 0.0, 5.0) angleTo Line(-1.0, -1.0, 0.0)).radians)
         assertEquals(0.0, (dirX angleTo Line(0.0, 0.0, 5.0)).radians)
+    }
+
+    companion object {
+        private const val EPS = 1e-12
     }
 }

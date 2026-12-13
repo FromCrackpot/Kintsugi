@@ -1,6 +1,7 @@
 package fromcrackpot.kintsugi.svg.parsing
 
 import fromcrackpot.kintsugi.scenegraph.style.ShapeStrokeCap
+import fromcrackpot.kintsugi.svg.at
 import fromcrackpot.kintsugi.svg.presentationAttr
 import fromcrackpot.kintsugi.svg.warn
 import nl.adaptivity.xmlutil.XmlReader
@@ -26,7 +27,7 @@ internal fun parseStrokeCap(raw: String): ShapeStrokeCap? = when (raw.trim().low
 internal fun XmlReader.readStrokeCapAttr(name: String, location: String?): ShapeStrokeCap? =
     presentationAttr(name)?.let { raw ->
         parseStrokeCap(raw) ?: run {
-            warn("unrecognized $name=\"$raw\"${location?.let { " at $it" } ?: ""}; ignoring")
+            warn("unrecognized $name=\"$raw\"${at(location)}; ignoring")
             null
         }
     }

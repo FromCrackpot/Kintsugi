@@ -16,6 +16,7 @@ import fromcrackpot.kintsugi.svg.KATTR_TYPE
 import fromcrackpot.kintsugi.svg.KFLAG_INSIDE_OUT
 import fromcrackpot.kintsugi.svg.KTYPE_FLAT_POINT
 import fromcrackpot.kintsugi.svg.MalformedRectException
+import fromcrackpot.kintsugi.svg.at
 import fromcrackpot.kintsugi.svg.attrAsDouble
 import fromcrackpot.kintsugi.svg.kAttr
 import fromcrackpot.kintsugi.svg.kTags
@@ -57,7 +58,7 @@ internal fun XmlReader.parseRectElement(viewBox: SceneBounds, inherited: Inherit
         )
     }
     if (kType != null) {
-        warn("unknown k:type=\"$kType\" on <rect>${loc?.let { " at $it" } ?: ""}; treating as a rectangle")
+        warn("unknown k:type=\"$kType\" on <rect>${at(loc)}; treating as a rectangle")
     }
     return rectangleFrom(
         x = x, y = y, width = width, height = height,

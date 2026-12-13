@@ -80,19 +80,19 @@ public open class Line : Primitive {
     public val norm: Double get() = abs(gz) // flat_bulk_norm
 
     /**
-     * The unit normal as the [Direction] `(gx, gy)`. It points toward the positive side, where
+     * The unit normal as the [FlatDirection] `(gx, gy)`. It points toward the positive side, where
      * `gx·x + gy·y + gz > 0`.
      *
      * - Degenerates at infinity.
      */
-    public val normal: Direction by cached { Direction(gx, gy) }
+    public val normal: FlatDirection by cached { FlatDirection(gx, gy) }
 
     /**
      * The line's running direction as a free vector, 90° counter-clockwise from [normal].
      *
      * - Degenerates at infinity.
      */
-    public val attitude: Direction by cached { Direction(-gy, gx) }
+    public val attitude: FlatDirection by cached { FlatDirection(-gy, gx) }
 
     /*
     COPY

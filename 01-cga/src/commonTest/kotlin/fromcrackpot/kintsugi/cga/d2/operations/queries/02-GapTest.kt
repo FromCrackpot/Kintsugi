@@ -1,6 +1,6 @@
 package fromcrackpot.kintsugi.cga.d2.operations.queries
 
-import fromcrackpot.kintsugi.cga.d2.shapes.primitives.Direction
+import fromcrackpot.kintsugi.cga.d2.shapes.primitives.FlatDirection
 import fromcrackpot.kintsugi.cga.d2.shapes.primitives.FlatPoint
 import fromcrackpot.kintsugi.cga.d2.shapes.primitives.minus
 import fromcrackpot.kintsugi.cga.d2.shapes.composites.Polygon
@@ -31,7 +31,7 @@ class GapTest {
         val ball = Polygon.Rectangle(FlatPoint(-8.0, -8.0), FlatPoint(8.0, 8.0))
         val g = assertNotNull(ball gap paddle)
         assertEquals(212.0, g.length, 1e-12)
-        assertEquals(Direction(0.0, -212.0), g.end - g.start)
+        assertEquals(FlatDirection(0.0, -212.0), (g.end - g.start).toFlat)
     }
 
     @Test
@@ -44,7 +44,7 @@ class GapTest {
         val subject = Polygon.Rectangle(FlatPoint(2.0, 15.0), FlatPoint(8.0, 20.0))
         val g = assertNotNull(subject gap box)
         assertEquals(5.0, g.length, 1e-12)
-        assertEquals(Direction(0.0, -5.0), g.end - g.start)
+        assertEquals(FlatDirection(0.0, -5.0), (g.end - g.start).toFlat)
     }
 
     @Test
@@ -101,7 +101,7 @@ class GapTest {
         val subject = Polygon.Rectangle(FlatPoint(4.5, 6.0), FlatPoint(5.25, 7.0))
         val g = assertNotNull(subject gap u)
         assertEquals(0.5, g.length, 1e-12)
-        assertEquals(Direction(-0.5, 0.0), g.end - g.start)
+        assertEquals(FlatDirection(-0.5, 0.0), (g.end - g.start).toFlat)
     }
 
     /*
@@ -113,7 +113,7 @@ class GapTest {
         val subject = Polygon.Rectangle(FlatPoint(2.0, 3.0), FlatPoint(4.0, 5.0))
         val g = assertNotNull(subject gap wall)
         assertEquals(2.0, g.length, 1e-12)
-        assertEquals(Direction(-2.0, 0.0), g.end - g.start)
+        assertEquals(FlatDirection(-2.0, 0.0), (g.end - g.start).toFlat)
         assertTrue(g.end on wall)
     }
 

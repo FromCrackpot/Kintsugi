@@ -1,7 +1,7 @@
 package fromcrackpot.kintsugi.cga.d2.shapes.composites
 
 import fromcrackpot.kintsugi.cga.d2.shapes.primitives.FlatPoint
-import fromcrackpot.kintsugi.cga.d2.shapes.primitives.Direction
+import fromcrackpot.kintsugi.cga.d2.shapes.primitives.FlatDirection
 import fromcrackpot.kintsugi.cga.d2.shapes.primitives.RoundPoint
 import fromcrackpot.kintsugi.cga.d2.exceptions.DegeneratePolygonException
 import fromcrackpot.kintsugi.cga.d2.exceptions.DegeneratePolylineException
@@ -27,7 +27,7 @@ class PolylineTest {
     @Test
     fun `vertex at infinity throws`() {
         assertFailsWith<DegeneratePolylineException> {
-            Polyline(listOf(FlatPoint(0.0, 0.0), Direction(1.0, 0.0), FlatPoint(0.0, 1.0)))
+            Polyline(listOf(FlatPoint(0.0, 0.0), FlatDirection(1.0, 0.0), FlatPoint(0.0, 1.0)))
         }
     }
 

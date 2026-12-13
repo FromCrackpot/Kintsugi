@@ -87,7 +87,7 @@ internal object Fractr {
             var nextTime = time
             var nextFlight = flight
             var nextStrength = strength
-            for (j in 0 until bounceCount) {
+            repeat(bounceCount) {
                 nextTime += nextFlight
                 nextFlight *= 0.43 + bounce * 0.24
                 nextStrength *= 0.27 + bounce * 0.42

@@ -10,7 +10,7 @@ import fromcrackpot.kintsugi.cga.d2.shapes.composites.Segment
 import fromcrackpot.kintsugi.cga.d2.shapes.composites.unaryMinus
 import fromcrackpot.kintsugi.cga.d2.shapes.primitives.Circle
 import fromcrackpot.kintsugi.cga.d2.shapes.primitives.Dipole
-import fromcrackpot.kintsugi.cga.d2.shapes.primitives.Direction
+import fromcrackpot.kintsugi.cga.d2.shapes.primitives.FlatDirection
 import fromcrackpot.kintsugi.cga.d2.shapes.primitives.FlatPoint
 import fromcrackpot.kintsugi.cga.d2.shapes.primitives.Line
 import fromcrackpot.kintsugi.cga.d2.shapes.primitives.Primitive
@@ -97,7 +97,7 @@ internal fun Random.angle(): Angle = Angle(nextDouble(-PI, PI))
 
 internal fun Random.flatPoint(): FlatPoint = FlatPoint(coordinate(), coordinate())
 
-internal fun Random.direction(): Direction = Direction(coordinate(), coordinate())
+internal fun Random.flatDirection(): FlatDirection = FlatDirection(coordinate(), coordinate())
 
 internal fun Random.roundPoint(): RoundPoint = RoundPoint(coordinate(), coordinate())
 
@@ -157,7 +157,7 @@ internal fun Random.convexPolygon(center: FlatPoint, radius: Double): Polygon {
 
 internal fun Random.shape(): Shape = when (nextInt(13)) {
     0 -> flatPoint()
-    1 -> direction()
+    1 -> flatDirection()
     2 -> roundPoint()
     3 -> nonNullRoundPoint()
     4 -> roundDirection()

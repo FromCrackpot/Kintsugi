@@ -173,7 +173,7 @@ class AntiProjectionTest {
     fun `nothing antiprojects onto a point at infinity`() {
         val line = Line(1.0, 0.0, -2.0)
         val circle = Circle(0.0, 0.0, 5.0)
-        val direction = Direction(3.0, 4.0)
+        val direction = FlatDirection(3.0, 4.0)
         assertFailsWith<AtInfinityException> { line antiproject direction }
         assertFailsWith<AtInfinityException> { line antiproject direction.toRound }
         assertFailsWith<AtInfinityException> { circle antiproject direction }

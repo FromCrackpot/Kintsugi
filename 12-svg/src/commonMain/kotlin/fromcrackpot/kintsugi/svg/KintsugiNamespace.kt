@@ -68,7 +68,7 @@ internal fun XmlReader.kAttrAsDouble(name: String): Double? =
  * - Absent attribute → empty set.
  */
 internal fun XmlReader.kTags(): Set<String> =
-    kAttr(KATTR_TAGS)?.trim()?.split(Regex("\\s+"))?.filter { it.isNotEmpty() }?.toSet() ?: emptySet()
+    kAttr(KATTR_TAGS)?.trim()?.split(Regex("\\s+"))?.filter { it.isNotEmpty() }?.toSet().orEmpty()
 
 /**
  * Parse a `k:flags` token list against an element's known vocabulary: trim, lowercase, split on
@@ -82,7 +82,7 @@ internal fun parseKFlags(raw: String?, known: Set<String>, element: String, loca
     val tokens = raw.trim().lowercase().split(Regex("\\s+")).filter { it.isNotEmpty() }
     val (knownTokens, unknown) = tokens.partition { it in known }
     unknown.forEach {
-        warn("unknown k:flags token '$it' on <$element>" + (location?.let { l -> " at $l" } ?: "") + "; ignoring")
+        warn("unknown k:flags token '$it' on <$element>" + at(location) + "; ignoring")
     }
     return knownTokens.toSet()
 }
@@ -103,12 +103,12 @@ internal val CHROME_ATTRS: Set<String> = setOf(
 private val WHITESPACE = Regex("\\s+")
 
 private fun XmlReader.kChromeTokens(): List<String> =
-    kAttr(KATTR_CHROME)?.trim()?.split(WHITESPACE)?.filter { it.isNotEmpty() } ?: emptyList()
+    kAttr(KATTR_CHROME)?.trim()?.split(WHITESPACE)?.filter { it.isNotEmpty() }.orEmpty()
 
 /** Warn about `k:chrome` tokens outside [CHROME_ATTRS]. Call once per element, at its dispatch. */
 internal fun XmlReader.warnUnknownChrome(location: String?) {
     kChromeTokens().filter { it !in CHROME_ATTRS }.forEach {
-        warn("unknown k:chrome token '$it' on <$localName>" + (location?.let { l -> " at $l" } ?: "") + "; ignoring")
+        warn("unknown k:chrome token '$it' on <$localName>" + at(location) + "; ignoring")
     }
 }
 

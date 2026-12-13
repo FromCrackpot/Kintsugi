@@ -5,7 +5,7 @@ import fromcrackpot.kintsugi.cga.d2.shapes.composites.Polygon
 import fromcrackpot.kintsugi.cga.d2.shapes.composites.Polyline
 import fromcrackpot.kintsugi.cga.d2.shapes.composites.Segment
 import fromcrackpot.kintsugi.cga.d2.shapes.primitives.*
-import fromcrackpot.kintsugi.cga.d2.shapes.primitives.Direction
+import fromcrackpot.kintsugi.cga.d2.shapes.primitives.FlatDirection
 import fromcrackpot.kintsugi.scenegraph.nodes.composites.PolygonNode
 import fromcrackpot.kintsugi.scenegraph.nodes.composites.PolylineNode
 import fromcrackpot.kintsugi.scenegraph.nodes.composites.SegmentNode
@@ -208,7 +208,7 @@ class ShapeNodeTest {
 
     @Test fun `shape properties read directly off the leaf`() {
         val node = LineNode(Line(0.0, 1.0, -2.0))
-        assertEquals(Direction(-1.0, 0.0), node.attitude)
+        assertEquals(FlatDirection(-1.0, 0.0), node.attitude)
         val quad = PolygonNode(Polygon.Rectangle(FlatPoint(0.0, 0.0), FlatPoint(4.0, 2.0)))
         assertEquals(FlatPoint(2.0, 1.0), quad.centroid)
     }

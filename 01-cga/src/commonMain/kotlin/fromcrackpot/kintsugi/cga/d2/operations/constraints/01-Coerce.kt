@@ -4,7 +4,7 @@ import fromcrackpot.kintsugi.cga.d2.exceptions.DegeneratePolygonException
 import fromcrackpot.kintsugi.cga.d2.exceptions.NonConvexPolygonException
 import fromcrackpot.kintsugi.cga.d2.shapes.composites.Polygon
 import fromcrackpot.kintsugi.cga.d2.shapes.primitives.minus
-import fromcrackpot.kintsugi.cga.d2.operations.products.times
+import fromcrackpot.kintsugi.cga.d2.shapes.primitives.times
 import fromcrackpot.kintsugi.cga.d2.operations.queries.gap
 import fromcrackpot.kintsugi.cga.d2.operations.queries.onCollide
 import fromcrackpot.kintsugi.cga.d2.operations.queries.onEscape
@@ -76,5 +76,5 @@ public infix fun <P : Polygon> P.coerceIn(boundary: Polygon): P =
  */
 public infix fun <P : Polygon> P.coerceOn(support: Polygon): P {
     val clear = this coerceOut support
-    return (clear gap support)?.let { clear * T(it.end - it.start) } ?: clear
+    return (clear gap support)?.let { clear * T((it.end - it.start).toFlat) } ?: clear
 }

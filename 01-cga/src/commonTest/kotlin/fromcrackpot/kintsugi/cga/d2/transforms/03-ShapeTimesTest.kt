@@ -5,7 +5,7 @@ import fromcrackpot.kintsugi.cga.d2.shapes.Shape
 import fromcrackpot.kintsugi.cga.d2.shapes.composites.Polygon
 import fromcrackpot.kintsugi.cga.d2.shapes.composites.Polyline
 import fromcrackpot.kintsugi.cga.d2.shapes.composites.Segment
-import fromcrackpot.kintsugi.cga.d2.shapes.primitives.Direction
+import fromcrackpot.kintsugi.cga.d2.shapes.primitives.FlatDirection
 import fromcrackpot.kintsugi.cga.d2.shapes.primitives.FlatPoint
 import fromcrackpot.kintsugi.cga.d2.shapes.primitives.Line
 import fromcrackpot.kintsugi.cga.d2.shapes.primitives.RoundPoint
@@ -54,9 +54,9 @@ class ShapeTimesTest {
 
     @Test
     fun `a refinement comes back as its own class through the dispatch`() {
-        val shape: Shape = Direction(3.0, 4.0)
+        val shape: Shape = FlatDirection(3.0, 4.0)
         val turned = shape * R(FlatPoint(0.0, 0.0), 90.deg)
-        assertIs<Direction>(turned, "the copy hook preserves the receiver's class through the dispatch")
-        assertEquals(Direction(-4.0, 3.0), turned)
+        assertIs<FlatDirection>(turned, "the copy hook preserves the receiver's class through the dispatch")
+        assertEquals(FlatDirection(-4.0, 3.0), turned)
     }
 }

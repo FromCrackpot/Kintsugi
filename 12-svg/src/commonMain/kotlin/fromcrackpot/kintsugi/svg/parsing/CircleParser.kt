@@ -18,6 +18,7 @@ import fromcrackpot.kintsugi.svg.KTYPE_CIRCLE
 import fromcrackpot.kintsugi.svg.KTYPE_ROUND_POINT
 import fromcrackpot.kintsugi.svg.MalformedCircleException
 import fromcrackpot.kintsugi.svg.MalformedRoundPointException
+import fromcrackpot.kintsugi.svg.at
 import fromcrackpot.kintsugi.svg.attrAsDouble
 import fromcrackpot.kintsugi.svg.decodeRoundPoint
 import fromcrackpot.kintsugi.svg.kAttr
@@ -47,7 +48,7 @@ internal fun XmlReader.parseCircleElement(viewBox: SceneBounds, inherited: Inher
         return parseRoundPointCircle(viewBox, inherited, tags)
     }
     if (kType != null && kType != KTYPE_CIRCLE) {
-        warn("unknown k:type=\"$kType\" on <circle>${loc?.let { " at $it" } ?: ""}; treating as a circle")
+        warn("unknown k:type=\"$kType\" on <circle>${at(loc)}; treating as a circle")
     }
     return circleFrom(
         cx = attrAsDouble("cx"),

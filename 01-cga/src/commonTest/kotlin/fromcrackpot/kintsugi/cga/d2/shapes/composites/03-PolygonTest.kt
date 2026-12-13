@@ -5,7 +5,7 @@ import fromcrackpot.kintsugi.cga.d2.shapes.composites.RectSide.LEFT
 import fromcrackpot.kintsugi.cga.d2.shapes.composites.RectSide.RIGHT
 import fromcrackpot.kintsugi.cga.d2.shapes.composites.RectSide.TOP
 import fromcrackpot.kintsugi.cga.d2.shapes.primitives.FlatPoint
-import fromcrackpot.kintsugi.cga.d2.shapes.primitives.Direction
+import fromcrackpot.kintsugi.cga.d2.shapes.primitives.FlatDirection
 import fromcrackpot.kintsugi.cga.d2.shapes.primitives.Line
 import fromcrackpot.kintsugi.cga.d2.shapes.primitives.RoundPoint
 import fromcrackpot.kintsugi.cga.d2.transforms.F
@@ -43,7 +43,7 @@ class PolygonTest {
     @Test
     fun `vertex at infinity throws`() {
         assertFailsWith<DegeneratePolygonException> {
-            Polygon(listOf(FlatPoint(0.0, 0.0), Direction(1.0, 0.0), FlatPoint(0.0, 1.0)))
+            Polygon(listOf(FlatPoint(0.0, 0.0), FlatDirection(1.0, 0.0), FlatPoint(0.0, 1.0)))
         }
     }
 
@@ -374,7 +374,7 @@ class PolygonTest {
     @Test
     fun `Rectangle factory rejects a corner at infinity`() {
         assertFailsWith<DegeneratePolygonException> {
-            Polygon.Rectangle(FlatPoint(1.0, 2.0), Direction(1.0, 1.0))
+            Polygon.Rectangle(FlatPoint(1.0, 2.0), FlatDirection(1.0, 1.0))
         }
     }
 
@@ -393,7 +393,7 @@ class PolygonTest {
         val triangle = Polygon(listOf(FlatPoint(0.0, 0.0), FlatPoint(4.0, 0.0), FlatPoint(0.0, 3.0)))
         assertEquals(
             Polygon(listOf(FlatPoint(1.0, -2.0), FlatPoint(5.0, -2.0), FlatPoint(1.0, 1.0))),
-            triangle * T(Direction(1.0, -2.0)),
+            triangle * T(FlatDirection(1.0, -2.0)),
         )
     }
 

@@ -6,7 +6,6 @@ import fromcrackpot.kintsugi.scenegraph.nodes.GroupNode
 import fromcrackpot.kintsugi.scenegraph.nodes.ShapeNode
 import fromcrackpot.kintsugi.scenegraph.nodes.flattenShapes
 import fromcrackpot.kintsugi.svg.SvgFormatException
-import fromcrackpot.kintsugi.svg.SvgTemplateCycleException
 import fromcrackpot.kintsugi.svg.parseSvg
 import fromcrackpot.kintsugi.svg.scanSvgRefs
 

@@ -5,12 +5,12 @@ package fromcrackpot.kintsugi.bfxr
  *
  * - Sealed, so a `when` over it is exhaustive without an `else`.
  */
-public sealed class BfxrParam {
+public sealed interface BfxrParam {
     /** The key under `params` in a file, case-sensitive. */
-    public abstract val name: String
+    public val name: String
 
     /** The value a sound takes when its file omits this parameter. */
-    public abstract val default: BfxrValue
+    public val default: BfxrValue
 
     /**
      * A slider: any number from [min][BfxrParam.Range.min] to [max][BfxrParam.Range.max], bounds included.
@@ -25,7 +25,7 @@ public sealed class BfxrParam {
         public val min: Double,
         public val max: Double,
         override val default: BfxrValue.Number,
-    ) : BfxrParam()
+    ) : BfxrParam
 
     /**
      * A selector: one number out of [options][BfxrParam.Choice.options].
@@ -38,7 +38,7 @@ public sealed class BfxrParam {
         override val name: String,
         public val options: List<Int>,
         override val default: BfxrValue.Number,
-    ) : BfxrParam()
+    ) : BfxrParam
 
     /**
      * A value travelling over the sound: both ends from [min][BfxrParam.Transition.min] to
@@ -56,7 +56,7 @@ public sealed class BfxrParam {
         public val max: Double,
         public val curves: List<String>,
         override val default: BfxrValue.Transition,
-    ) : BfxrParam()
+    ) : BfxrParam
 
     /**
      * A text of at most [maxLength][BfxrParam.Text.maxLength] UTF-16 units.
@@ -69,5 +69,5 @@ public sealed class BfxrParam {
         override val name: String,
         public val maxLength: Int,
         override val default: BfxrValue.Text,
-    ) : BfxrParam()
+    ) : BfxrParam
 }

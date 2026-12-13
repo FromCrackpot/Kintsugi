@@ -1,7 +1,7 @@
 package fromcrackpot.kintsugi.svg.parsing
 
 import fromcrackpot.kintsugi.cga.d2.shapes.primitives.Dipole
-import fromcrackpot.kintsugi.cga.d2.shapes.primitives.Direction
+import fromcrackpot.kintsugi.cga.d2.shapes.primitives.FlatDirection
 import fromcrackpot.kintsugi.cga.d2.shapes.primitives.RoundPoint
 import fromcrackpot.kintsugi.scenegraph.SceneBounds
 import fromcrackpot.kintsugi.scenegraph.nodes.primitives.DipoleNode
@@ -91,20 +91,20 @@ private fun expectedChildren(expected: Int): String =
     else "expected exactly 2 round-point children"
 
 /**
- * The carrier's `k:attitude` as a model-space [Direction], or `null` when absent.
+ * The carrier's `k:attitude` as a model-space [FlatDirection], or `null` when absent.
  *
  * - Two finite numbers in the SVG frame, separated by whitespace and/or commas. Anything else
  *   throws `MalformedDipoleException`.
  */
-private fun XmlReader.readAttitude(location: String?): Direction? {
+private fun XmlReader.readAttitude(location: String?): FlatDirection? {
     val raw = kAttr(KATTR_ATTITUDE) ?: return null
-    val numbers = raw.trim().split(ATTITUDE_SEPARATORS).filter { it.isNotEmpty() }
-        .map { it.toDoubleOrNull()?.takeIf(Double::isFinite) }
-    if (numbers.size != 2 || numbers.any { it == null }) {
+    val tokens = raw.trim().split(ATTITUDE_SEPARATORS).filter { it.isNotEmpty() }
+    val numbers = tokens.mapNotNull { it.toDoubleOrNull()?.takeIf(Double::isFinite) }
+    if (tokens.size != 2 || numbers.size != 2) {
         throw MalformedDipoleException("k:attitude=\"$raw\" is not two numbers", location)
     }
-    val (dx, dy) = svgToCgaDirection(numbers[0]!!, numbers[1]!!)
-    return Direction(dx, dy)
+    val (dx, dy) = svgToCgaDirection(numbers[0], numbers[1])
+    return FlatDirection(dx, dy)
 }
 
 /**
@@ -141,7 +141,7 @@ internal fun dipoleFrom(
  */
 internal fun centeredDipoleFrom(
     center: RoundPoint,
-    attitude: Direction,
+    attitude: FlatDirection,
     style: ShapeStyle,
     tags: Set<String> = emptySet(),
     location: String? = null,

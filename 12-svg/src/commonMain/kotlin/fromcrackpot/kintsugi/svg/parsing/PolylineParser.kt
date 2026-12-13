@@ -7,6 +7,7 @@ import fromcrackpot.kintsugi.scenegraph.SceneBounds
 import fromcrackpot.kintsugi.scenegraph.nodes.composites.PolylineNode
 import fromcrackpot.kintsugi.svg.KATTR_TYPE
 import fromcrackpot.kintsugi.svg.MalformedPolylineException
+import fromcrackpot.kintsugi.svg.at
 import fromcrackpot.kintsugi.svg.presentationAsDouble
 import fromcrackpot.kintsugi.svg.kAttr
 import fromcrackpot.kintsugi.svg.kTags
@@ -32,7 +33,7 @@ internal fun XmlReader.parsePolylineElement(viewBox: SceneBounds, inherited: Inh
     val loc = extLocationInfo?.toString()
     val kType = kAttr(KATTR_TYPE)
     if (kType != null) {
-        warn("unknown k:type=\"$kType\" on <polyline>${loc?.let { " at $it" } ?: ""}; treating as a polyline")
+        warn("unknown k:type=\"$kType\" on <polyline>${at(loc)}; treating as a polyline")
     }
 
     val raw = getAttributeValue(null, "points")
@@ -53,7 +54,7 @@ internal fun XmlReader.parsePolylineElement(viewBox: SceneBounds, inherited: Inh
     val polyline = try {
         Polyline(vertices)
     } catch (e: DegeneratePolylineException) {
-        throw MalformedPolylineException(e.reason, loc)
+        throw MalformedPolylineException(e.reason, loc, e)
     }
 
     val style = SvgDefaults.style(

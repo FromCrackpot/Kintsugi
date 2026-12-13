@@ -1,6 +1,7 @@
 package fromcrackpot.kintsugi.svg.parsing
 
 import fromcrackpot.kintsugi.scenegraph.style.ShapeDash
+import fromcrackpot.kintsugi.svg.at
 import fromcrackpot.kintsugi.svg.presentationAttr
 import fromcrackpot.kintsugi.svg.warn
 import nl.adaptivity.xmlutil.XmlReader
@@ -34,7 +35,7 @@ internal fun parseDashOffset(raw: String): Double? =
 internal fun XmlReader.readDashArrayAttr(location: String?): List<Double>? =
     presentationAttr("stroke-dasharray")?.let { raw ->
         parseDashArray(raw) ?: run {
-            warn("unrecognized stroke-dasharray=\"$raw\"${location?.let { " at $it" } ?: ""}; ignoring")
+            warn("unrecognized stroke-dasharray=\"$raw\"${at(location)}; ignoring")
             null
         }
     }
@@ -43,7 +44,7 @@ internal fun XmlReader.readDashArrayAttr(location: String?): List<Double>? =
 internal fun XmlReader.readDashOffsetAttr(location: String?): Double? =
     presentationAttr("stroke-dashoffset")?.let { raw ->
         parseDashOffset(raw) ?: run {
-            warn("unrecognized stroke-dashoffset=\"$raw\"${location?.let { " at $it" } ?: ""}; ignoring")
+            warn("unrecognized stroke-dashoffset=\"$raw\"${at(location)}; ignoring")
             null
         }
     }

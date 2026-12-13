@@ -5,8 +5,6 @@ import fromcrackpot.kintsugi.cga.d2.shapes.primitives.Dipole
 import fromcrackpot.kintsugi.cga.d2.shapes.primitives.FlatPoint
 import fromcrackpot.kintsugi.cga.d2.shapes.primitives.Line
 import fromcrackpot.kintsugi.cga.d2.shapes.composites.Polygon
-import fromcrackpot.kintsugi.cga.d2.shapes.composites.Polyline
-import fromcrackpot.kintsugi.cga.d2.shapes.composites.Segment
 import fromcrackpot.kintsugi.cga.d2.transforms.D
 import fromcrackpot.kintsugi.cga.d2.transforms.Dilator
 import fromcrackpot.kintsugi.cga.d2.transforms.Flector

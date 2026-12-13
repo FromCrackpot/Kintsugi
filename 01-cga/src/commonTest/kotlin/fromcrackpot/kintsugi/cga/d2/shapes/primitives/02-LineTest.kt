@@ -82,21 +82,21 @@ class LineTest {
 
     @Test
     fun `normal is the gradient as a direction`() {
-        assertEquals(Direction(1.0, 0.0), Line(1.0, 0.0, 7.0).normal)
+        assertEquals(FlatDirection(1.0, 0.0), Line(1.0, 0.0, 7.0).normal)
         // Unitized gradient: (3, 4) / 5
-        assertEquals(Direction(0.6, 0.8), Line(3.0, 4.0, 5.0).normal)
+        assertEquals(FlatDirection(0.6, 0.8), Line(3.0, 4.0, 5.0).normal)
     }
 
     @Test
     fun `attitude is the carrier tangent - 90 degrees CCW from the normal`() {
         // att(g) = g ∨ e412 = −gy·e41 + gx·e42: Line(1,0,0) is the vertical
         // line x=0 with normal (1,0) → tangent direction (0,1)
-        assertEquals(Direction(0.0, 1.0), Line(1.0, 0.0, 0.0).attitude)
+        assertEquals(FlatDirection(0.0, 1.0), Line(1.0, 0.0, 0.0).attitude)
     }
 
     @Test
     fun `attitude of the line at infinity is the zero direction`() {
-        assertEquals(Direction(0.0, 0.0), Line(0.0, 0.0, 1.0).attitude)
+        assertEquals(FlatDirection(0.0, 0.0), Line(0.0, 0.0, 1.0).attitude)
     }
 
     @Test

@@ -34,7 +34,7 @@ internal object Swarmr {
         val pulseRate = 2 + speed * 17
         val gain = 0.44 / sqrt(count.toDouble())
         val tau = PI * 2
-        for (agent in 0 until count) {
+        repeat(count) {
             val start = floor(random.next() * scatter * frames * 0.42).toInt()
             val pulseOffset = random.next() * (1 - cohesion)
             val initialPhase = random.next() * tau

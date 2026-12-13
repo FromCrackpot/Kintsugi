@@ -22,7 +22,7 @@ public fun parseBfxr(text: String): BfxrSound {
     val root = try {
         Json.parseToJsonElement(text)
     } catch (e: SerializationException) {
-        throw BfxrFormatException(listOf("not valid JSON: ${e.message?.lineSequence()?.first()}"))
+        throw BfxrFormatException(listOf("not valid JSON: ${e.message?.lineSequence()?.first()}"), e)
     }
     if (root !is JsonObject) throw BfxrFormatException(listOf("expected a JSON object at the top level"))
 
@@ -32,7 +32,7 @@ public fun parseBfxr(text: String): BfxrSound {
     val synthId = root["synth_type"].string("synth_type", problems, required = true)
     val synth = synthId?.let { id ->
         BfxrSynth.entries.firstOrNull { it.id == id }
-            ?: null.also { problems += "synth_type: unknown synth '$id'${didYouMean(id, BfxrSynth.entries.map { it.id })}" }
+            ?: null.also { problems += "synth_type: unknown synth '$id'${didYouMean(id, BfxrSynth.entries.map(BfxrSynth::id))}" }
     }
 
     val version = root["version"].string("version", problems, required = true)

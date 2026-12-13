@@ -6,7 +6,7 @@ import fromcrackpot.kintsugi.cga.d2.shapes.composites.Polyline
 import fromcrackpot.kintsugi.cga.d2.shapes.composites.Segment
 import fromcrackpot.kintsugi.cga.d2.shapes.primitives.Circle
 import fromcrackpot.kintsugi.cga.d2.shapes.primitives.FlatPoint
-import fromcrackpot.kintsugi.cga.d2.shapes.primitives.Direction
+import fromcrackpot.kintsugi.cga.d2.shapes.primitives.FlatDirection
 import fromcrackpot.kintsugi.cga.d2.shapes.primitives.Line
 import fromcrackpot.kintsugi.cga.d2.shapes.primitives.RoundPoint
 import fromcrackpot.kintsugi.cga.d2.transforms.F
@@ -238,6 +238,6 @@ class NodeTest {
             ),
             bounds = SceneBounds(-10.0, -10.0, 20.0, 20.0),
         )
-        assertEquals(root, root * T(Direction(0.0, 0.0)))
+        assertEquals(root, root * T(FlatDirection(0.0, 0.0)))
     }
 }

@@ -10,6 +10,7 @@ import fromcrackpot.kintsugi.svg.KATTR_FLAGS
 import fromcrackpot.kintsugi.svg.KATTR_TYPE
 import fromcrackpot.kintsugi.svg.KFLAG_INSIDE_OUT
 import fromcrackpot.kintsugi.svg.MalformedPolygonException
+import fromcrackpot.kintsugi.svg.at
 import fromcrackpot.kintsugi.svg.presentationAsDouble
 import fromcrackpot.kintsugi.svg.kAttr
 import fromcrackpot.kintsugi.svg.kTags
@@ -40,7 +41,7 @@ internal fun XmlReader.parsePolygonElement(viewBox: SceneBounds, inherited: Inhe
     val loc = extLocationInfo?.toString()
     val kType = kAttr(KATTR_TYPE)
     if (kType != null) {
-        warn("unknown k:type=\"$kType\" on <polygon>${loc?.let { " at $it" } ?: ""}; treating as a polygon")
+        warn("unknown k:type=\"$kType\" on <polygon>${at(loc)}; treating as a polygon")
     }
     val insideOut = KFLAG_INSIDE_OUT in parseKFlags(kAttr(KATTR_FLAGS), KNOWN_POLYGON_FLAGS, "polygon", loc)
 
@@ -62,13 +63,13 @@ internal fun XmlReader.parsePolygonElement(viewBox: SceneBounds, inherited: Inhe
     val parsed = try {
         Polygon(vertices)
     } catch (e: DegeneratePolygonException) {
-        throw MalformedPolygonException(e.reason, loc)
+        throw MalformedPolygonException(e.reason, loc, e)
     }
     val polygon = when {
         insideOut == parsed.isInsideOut -> parsed
         parsed.signedArea == 0.0 -> {
             warn(
-                "k:flags=\"$KFLAG_INSIDE_OUT\" on a zero-area <polygon>${loc?.let { " at $it" } ?: ""} " +
+                "k:flags=\"$KFLAG_INSIDE_OUT\" on a zero-area <polygon>${at(loc)} " +
                         "has no orientation to flip; ignoring"
             )
             parsed

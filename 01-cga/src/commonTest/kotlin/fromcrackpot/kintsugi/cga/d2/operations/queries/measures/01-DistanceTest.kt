@@ -2,7 +2,7 @@ package fromcrackpot.kintsugi.cga.d2.operations.queries.measures
 
 import fromcrackpot.kintsugi.cga.d2.exceptions.AtInfinityException
 import fromcrackpot.kintsugi.cga.d2.operations.products.dot
-import fromcrackpot.kintsugi.cga.d2.shapes.primitives.Direction
+import fromcrackpot.kintsugi.cga.d2.shapes.primitives.FlatDirection
 import fromcrackpot.kintsugi.cga.d2.shapes.primitives.FlatPoint
 import fromcrackpot.kintsugi.cga.d2.shapes.primitives.Line
 import fromcrackpot.kintsugi.cga.d2.shapes.primitives.RoundPoint
@@ -135,7 +135,7 @@ class DistanceTest {
 
     @Test
     fun `a point at infinity has no distance to a point`() {
-        val direction = Direction(3.0, 4.0)
+        val direction = FlatDirection(3.0, 4.0)
         val point = FlatPoint(1.0, 2.0)
         assertFailsWith<AtInfinityException> { direction distanceTo point }
         assertFailsWith<AtInfinityException> { point distanceTo direction }
@@ -150,9 +150,9 @@ class DistanceTest {
         val line = Line(1.0, 0.0, -2.0)
         val horizon = Line(0.0, 0.0, 1.0)
         val point = FlatPoint(5.0, 1.0)
-        assertFailsWith<AtInfinityException> { Direction(3.0, 4.0) distanceTo line }
+        assertFailsWith<AtInfinityException> { FlatDirection(3.0, 4.0) distanceTo line }
         assertFailsWith<AtInfinityException> { point distanceTo horizon }
-        assertFailsWith<AtInfinityException> { Direction(3.0, 4.0).toRound distanceTo line }
+        assertFailsWith<AtInfinityException> { FlatDirection(3.0, 4.0).toRound distanceTo line }
         assertFailsWith<AtInfinityException> { point.toRound distanceTo horizon }
     }
 }

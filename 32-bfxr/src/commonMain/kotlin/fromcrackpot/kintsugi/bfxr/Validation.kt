@@ -57,7 +57,7 @@ private fun readSource(element: JsonElement, at: String, problems: MutableList<S
         when (id) {
             BfxrSynth.MIXR.id -> null.also { problems += "$at.synth: a Mixr source can't be a Mixr" }
             else -> sources.firstOrNull { it.id == id }
-                ?: null.also { problems += "$at.synth: unknown synth '$id'${didYouMean(id, sources.map { it.id })}" }
+                ?: null.also { problems += "$at.synth: unknown synth '$id'${didYouMean(id, sources.map(BfxrSynth::id))}" }
         }
     }
     element["name"].string("$at.name", problems, required = false)?.let { name ->

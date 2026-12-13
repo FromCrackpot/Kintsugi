@@ -1,6 +1,6 @@
 package fromcrackpot.kintsugi.brickit.entities
 
-import fromcrackpot.kintsugi.cga.d2.shapes.primitives.Direction
+import fromcrackpot.kintsugi.cga.d2.shapes.primitives.FlatDirection
 import fromcrackpot.kintsugi.gameengine.entity.PolygonEntity
 import fromcrackpot.kintsugi.gameengine.entity.traits.Inertial
 import fromcrackpot.kintsugi.scenegraph.nodes.composites.PolygonNode
@@ -18,7 +18,7 @@ class Ball(
     private val plainStyle: ShapeStyle = node.style,
 ) : PolygonEntity(node), Inertial {
 
-    override var velocity: Direction = Direction(BALL_SPEED, BALL_SPEED)
+    override var velocity: FlatDirection = FlatDirection(BALL_SPEED, BALL_SPEED)
 
     var charge: Int = 0
         private set

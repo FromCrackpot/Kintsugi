@@ -528,7 +528,7 @@ class SerializeSvgTest {
         val out = serializeSvg(
             GroupNode(
                 bounds = SceneBounds(0.0, 0.0, 100.0, 100.0),
-                children = listOf(DipoleNode(Dipole(FlatPoint(10.0, 20.0), Direction(0.0, 1.0), 0.0))),
+                children = listOf(DipoleNode(Dipole(FlatPoint(10.0, 20.0), FlatDirection(0.0, 1.0), 0.0))),
             )
         ).normalizeXml()
         assertTrue(
@@ -546,7 +546,7 @@ class SerializeSvgTest {
                 bounds = SceneBounds(0.0, 0.0, 100.0, 100.0),
                 children = listOf(
                     DipoleNode(
-                        Dipole(FlatPoint(0.0, 0.0), Direction(1.0, 0.0), 0.0),
+                        Dipole(FlatPoint(0.0, 0.0), FlatDirection(1.0, 0.0), 0.0),
                         ShapeStyle.DIPOLE.copy(dash = ShapeDash(listOf(3.0, 1.0))),
                         tags = setOf("portal"),
                     ),

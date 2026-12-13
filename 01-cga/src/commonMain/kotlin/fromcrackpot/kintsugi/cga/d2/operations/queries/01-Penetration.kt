@@ -2,10 +2,10 @@ package fromcrackpot.kintsugi.cga.d2.operations.queries
 
 import fromcrackpot.kintsugi.cga.d2.exceptions.NonConvexPolygonException
 import fromcrackpot.kintsugi.cga.d2.operations.products.dot
-import fromcrackpot.kintsugi.cga.d2.operations.products.times
 import fromcrackpot.kintsugi.cga.d2.shapes.composites.Polygon
 import fromcrackpot.kintsugi.cga.d2.shapes.composites.Segment
-import fromcrackpot.kintsugi.cga.d2.shapes.primitives.Direction
+import fromcrackpot.kintsugi.cga.d2.shapes.primitives.FlatDirection
+import fromcrackpot.kintsugi.cga.d2.shapes.primitives.times
 import fromcrackpot.kintsugi.cga.round
 
 /**
@@ -24,7 +24,7 @@ public class Penetration(
     /** The raw Euclidean depth past [edge][Penetration.edge], positive at the `SCALE` quantum. */
     public val depth: Double,
     /** The correcting direction: unit length, pointing out of the region the subject may not occupy. */
-    public val normal: Direction,
+    public val normal: FlatDirection,
 ) {
     /** Returns the raw components at full stored precision. */
     override fun toString(): String = "Penetration(edge=$edge, depth=$depth, normal=$normal)"

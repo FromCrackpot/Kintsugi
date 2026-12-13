@@ -31,13 +31,14 @@ LINE
 /**
  * `Line contract RoundPoint => Dipole`<br>
  * Returns the dipole on the line, centered at the point's perpendicular foot. Its squared radius
- * is minus the squared distance to the line.
+ * is minus the squared distance to the line, less the point's squared radius.
  *
+ * - An imaginary point acts as the circle of its radius around it. The dipole is real where the circle meets the line.
  * - The result's carrier runs opposite this line's orientation.
  *
  * @receiver The line carrying the result.
  * @param point The point contracted away.
- * @return The raw dipole, zero-radius for a point on the line and imaginary off it.
+ * @return The raw dipole, zero-radius for a plain point on the line and imaginary off it.
  * @throws DegenerateDipoleException when the point lies at infinity at the `SCALE` quantum.
  */
 public infix fun Line.contract(point: RoundPoint): Dipole = Dipole(
@@ -51,29 +52,28 @@ public infix fun Line.contract(point: RoundPoint): Dipole = Dipole(
 )
 
 /**
- * `Line contract FlatPoint => RoundPoint`<br>
- * Returns the line's running direction as a point at infinity, weighted by the flat point.
+ * `Line contract FlatPoint => RoundDirection`<br>
+ * Returns the line's running direction, weighted by the flat point.
  *
  * @receiver The line contributing its direction.
  * @param flatPoint The point contracted away.
- * @return The raw at-infinity round point along the line's direction.
+ * @return The raw direction along the line.
  */
-public infix fun Line.contract(flatPoint: FlatPoint): RoundPoint = RoundPoint(
-    ax = -this.gy * flatPoint.pz,                           // e1
-    ay = this.gx * flatPoint.pz,                            // e2
-    az = 0.0,                                               // e3
+public infix fun Line.contract(flatPoint: FlatPoint): RoundDirection = RoundDirection(
+    dx = -this.gy * flatPoint.pz,                           // e1
+    dy = this.gx * flatPoint.pz,                            // e2
     aw = this.gx * flatPoint.py - this.gy * flatPoint.px    // e4
 )
 
 /**
  * `Line contract Dipole => RoundPoint`<br>
- * Returns the point where the line crosses the dipole's perpendicular bisector.
- *
- * - The result is a sized round point, not a plain lifted one.
+ * Returns the center of the circle through the dipole's endpoints that is centered on the line. It
+ * carries minus the squared distance to the endpoints.
  *
  * @receiver The line carrying the result.
  * @param dipole The dipole contracted away.
- * @return The raw round point at the crossing, at infinity when the line parallels the bisector.
+ * @return The raw round point where the line crosses the endpoints' perpendicular bisector, at
+ *   infinity when the line parallels the bisector.
  */
 public infix fun Line.contract(dipole: Dipole): RoundPoint = RoundPoint(
     ax = -(dipole.gx * this.gz + dipole.pz * this.gy),                      // e1
@@ -88,12 +88,12 @@ DIPOLE
 
 /**
  * `Dipole contract RoundPoint => RoundPoint`<br>
- * Returns the center of the circle that swaps the dipole's endpoints through the point. It carries
- * that circle's squared radius, negated.
+ * Returns the center of the circle through the point whose inversion swaps the dipole's endpoints.
+ * It carries that circle's squared radius, negated.
  *
  * @receiver The dipole carrying the result.
  * @param point The point contracted away.
- * @return The raw round point at the swap-circle's center, at infinity when the point lies on the
+ * @return The raw round point at that circle's center, at infinity when the point lies on the
  *   endpoints' perpendicular bisector.
  */
 public infix fun Dipole.contract(point: RoundPoint): RoundPoint = RoundPoint(
@@ -109,13 +109,15 @@ CIRCLE
 
 /**
  * `Circle contract RoundPoint => Dipole`<br>
- * Returns the dipole where the circle crosses the radical axis between it and the point.
+ * Returns the dipole on the radical axis of the circle and the point, centered on the line through both
+ * centers. It is imaginary for a plain point off the circle.
  *
+ * - An imaginary point acts as the circle of its radius around it. The dipole is real where the two circles cross.
  * - A point at the circle's center gives an at-infinity dipole, kept raw.
  *
  * @receiver The circle carrying the result.
  * @param point The point contracted away.
- * @return The raw dipole, zero-radius for a point on the circle and imaginary when the axis misses it.
+ * @return The raw dipole, zero-radius for a plain point on the circle.
  * @throws DegenerateDipoleException when the point sits at the center of a circle whose radius
  *   also rounds to zero.
  */
@@ -130,24 +132,23 @@ public infix fun Circle.contract(point: RoundPoint): Dipole = Dipole(
 )
 
 /**
- * `Circle contract FlatPoint => RoundPoint`<br>
- * Returns the circle's tangent direction at the point's bearing, as a point at infinity.
+ * `Circle contract FlatPoint => RoundDirection`<br>
+ * Returns the circle's tangent direction at the point's bearing.
  *
  * @receiver The circle contributing its tangent.
  * @param flatPoint The point contracted away.
- * @return The raw at-infinity round point along the tangent bearing, all-zero at the circle's center.
+ * @return The raw direction along the tangent bearing, all-zero at the circle's center.
  */
-public infix fun Circle.contract(flatPoint: FlatPoint): RoundPoint = RoundPoint(
-    ax = -(this.cw * flatPoint.py + this.cy * flatPoint.pz),    // e1
-    ay = this.cw * flatPoint.px + this.cx * flatPoint.pz,       // e2
-    az = 0.0,                                                   // e3
+public infix fun Circle.contract(flatPoint: FlatPoint): RoundDirection = RoundDirection(
+    dx = -(this.cw * flatPoint.py + this.cy * flatPoint.pz),    // e1
+    dy = this.cw * flatPoint.px + this.cx * flatPoint.pz,       // e2
     aw = this.cx * flatPoint.py - this.cy * flatPoint.px        // e4
 )
 
 /**
  * `Circle contract Dipole => RoundPoint`<br>
- * Returns the round point pairing the circle against the dipole, on the endpoints'
- * perpendicular bisector.
+ * Returns the center of the circle through the dipole's endpoints that crosses this circle at right
+ * angles. It carries that circle's squared radius, negated.
  *
  * @receiver The circle carrying the result.
  * @param dipole The dipole contracted away.

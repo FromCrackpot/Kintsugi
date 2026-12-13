@@ -4,7 +4,7 @@ import fromcrackpot.kintsugi.cga.d2.operations.constraints.coerceIn
 import fromcrackpot.kintsugi.cga.d2.operations.constraints.coerceOut
 import fromcrackpot.kintsugi.cga.d2.operations.queries.onEscape
 import fromcrackpot.kintsugi.cga.d2.shapes.composites.Polygon
-import fromcrackpot.kintsugi.cga.d2.shapes.primitives.Direction
+import fromcrackpot.kintsugi.cga.d2.shapes.primitives.FlatDirection
 import fromcrackpot.kintsugi.cga.d2.shapes.primitives.FlatPoint
 import fromcrackpot.kintsugi.cga.d2.transforms.T
 import fromcrackpot.kintsugi.cga.d2.transforms.composites.times
@@ -25,7 +25,7 @@ private fun quad(minX: Double, minY: Double, maxX: Double, maxY: Double): Polygo
     PolygonNode(Polygon.Rectangle(FlatPoint(minX, minY), FlatPoint(maxX, maxY)))
 
 private class InertialProbe(node: PolygonNode) : PolygonEntity(node), Inertial {
-    override var velocity: Direction = Direction(1.0, 0.0)
+    override var velocity: FlatDirection = FlatDirection(1.0, 0.0)
     override fun rebuild(node: PolygonNode): InertialProbe =
         InertialProbe(node).also { it.velocity = velocity }
 }
@@ -66,30 +66,30 @@ class EntityTest {
         var probe = InertialProbe(
             PolygonNode(Polygon.Rectangle(FlatPoint(0.0, 0.0), FlatPoint(2.0, 2.0)), tags = setOf("probe"))
         )
-        probe.velocity = Direction(-3.0, 4.0)
+        probe.velocity = FlatDirection(-3.0, 4.0)
         val before = probe
         probe *= T(10.0, 0.0)
         assertNotSame(before, probe, "the rebind replaced the entity value")
         assertEquals(FlatPoint(11.0, 1.0), probe.centroid, "the entity moved")
         assertSame(before.style, probe.style, "style rides through")
         assertEquals(setOf("probe"), probe.tags, "tags ride through")
-        assertEquals(Direction(-3.0, 4.0), probe.velocity, "the fact is carried by rebuild")
+        assertEquals(FlatDirection(-3.0, 4.0), probe.velocity, "the fact is carried by rebuild")
     }
 
     @Test
     fun `restyled and retagged return the entity's class — geometry and facts carried by rebuild`() {
-        val probe = InertialProbe(quad(0.0, 0.0, 2.0, 2.0)).also { it.velocity = Direction(-3.0, 4.0) }
+        val probe = InertialProbe(quad(0.0, 0.0, 2.0, 2.0)).also { it.velocity = FlatDirection(-3.0, 4.0) }
 
         val restyled: InertialProbe = probe.restyled(ShapeStyle.NONE)
         assertEquals(ShapeStyle.NONE, restyled.style, "the new paint")
         assertSame(probe.vertices, restyled.vertices, "the geometry rides through")
-        assertEquals(Direction(-3.0, 4.0), restyled.velocity, "the fact is carried by rebuild")
+        assertEquals(FlatDirection(-3.0, 4.0), restyled.velocity, "the fact is carried by rebuild")
         assertEquals(ShapeStyle.POLYGON, probe.style, "the receiver keeps its own paint")
 
         val retagged: InertialProbe = probe.retagged(setOf("probe"))
         assertEquals(setOf("probe"), retagged.tags, "the new tokens")
         assertSame(probe.style, retagged.style, "the paint rides through")
-        assertEquals(Direction(-3.0, 4.0), retagged.velocity, "the fact is carried by rebuild")
+        assertEquals(FlatDirection(-3.0, 4.0), retagged.velocity, "the fact is carried by rebuild")
     }
 
     @Test
@@ -129,9 +129,9 @@ class EntityTest {
     fun `a Inertial fact reads and writes independently of the geometry`() {
         val probe = InertialProbe(quad(0.0, 0.0, 2.0, 2.0))
         val centroid = probe.centroid
-        assertEquals(Direction(1.0, 0.0), probe.velocity, "the fact reads its initial value")
-        probe.velocity = Direction(-3.0, 4.0)
-        assertEquals(Direction(-3.0, 4.0), probe.velocity, "the fact rewrites freely")
+        assertEquals(FlatDirection(1.0, 0.0), probe.velocity, "the fact reads its initial value")
+        probe.velocity = FlatDirection(-3.0, 4.0)
+        assertEquals(FlatDirection(-3.0, 4.0), probe.velocity, "the fact rewrites freely")
         assertEquals(centroid, probe.centroid, "a fact write does not touch the geometry")
     }
 
@@ -139,7 +139,7 @@ class EntityTest {
     fun `facts are excluded from the inherited structural equality`() {
         val a = InertialProbe(quad(0.0, 0.0, 2.0, 2.0))
         val b = InertialProbe(quad(0.0, 0.0, 2.0, 2.0))
-        b.velocity = Direction(-3.0, 4.0)
+        b.velocity = FlatDirection(-3.0, 4.0)
         assertEquals(a, b, "equal geometry, style, and tags compare equal — facts don't take part")
     }
 

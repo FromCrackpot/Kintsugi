@@ -3,7 +3,7 @@ package fromcrackpot.kintsugi.cga.d2.transforms
 import fromcrackpot.kintsugi.cga.Angle
 import fromcrackpot.kintsugi.cga.cached
 import fromcrackpot.kintsugi.cga.d2.exceptions.DegenerateMotorException
-import fromcrackpot.kintsugi.cga.d2.shapes.primitives.Direction
+import fromcrackpot.kintsugi.cga.d2.shapes.primitives.FlatDirection
 import fromcrackpot.kintsugi.cga.d2.shapes.primitives.FlatPoint
 import fromcrackpot.kintsugi.cga.round
 import kotlin.math.cos
@@ -145,7 +145,7 @@ public fun T(dx: Double, dy: Double): Motor = Motor(
  * @param direction The displacement.
  * @return The translator.
  */
-public fun T(direction: Direction): Motor = T(direction.px, direction.py)
+public fun T(direction: FlatDirection): Motor = T(direction.px, direction.py)
 
 /**
  * Builds the motor rotating counter-clockwise by [angle] about [center].

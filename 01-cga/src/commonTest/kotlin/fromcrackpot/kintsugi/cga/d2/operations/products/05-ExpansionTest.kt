@@ -108,7 +108,7 @@ class ExpansionTest {
     @Test
     fun `expanding onto a center at infinity collapses to the perpendicular line payload`() {
         val ex = assertFailsWith<DegenerateCircleException> {
-            RoundPoint(1.0, 0.0) expand Direction(0.0, 1.0)
+            RoundPoint(1.0, 0.0) expand FlatDirection(0.0, 1.0)
         }
         // The line through (1,0) perpendicular to the direction (0,1).
         assertEquals(Line(0.0, -1.0, 0.0), ex.line)
@@ -172,7 +172,7 @@ class ExpansionTest {
 
     @Test
     fun `direction expanded onto a line is a line at infinity kept raw`() {
-        assertEquals(Line(0.0, 0.0, -1.0), Direction(1.0, 0.0) expand Line(0.0, 1.0, 0.0))
+        assertEquals(Line(0.0, 0.0, -1.0), FlatDirection(1.0, 0.0) expand Line(0.0, 1.0, 0.0))
     }
 
     /*

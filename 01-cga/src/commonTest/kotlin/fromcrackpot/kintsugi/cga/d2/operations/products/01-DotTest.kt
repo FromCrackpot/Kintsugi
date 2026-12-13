@@ -1,9 +1,12 @@
 package fromcrackpot.kintsugi.cga.d2.operations.products
 
+import fromcrackpot.kintsugi.cga.assertNear
 import fromcrackpot.kintsugi.cga.d2.shapes.primitives.Circle
 import fromcrackpot.kintsugi.cga.d2.shapes.primitives.FlatPoint
 import fromcrackpot.kintsugi.cga.d2.shapes.primitives.Line
 import fromcrackpot.kintsugi.cga.d2.shapes.primitives.RoundPoint
+import fromcrackpot.kintsugi.cga.nonNullRoundPoint
+import fromcrackpot.kintsugi.cga.sweep
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -206,7 +209,7 @@ class DotTest {
     fun `at-infinity flat point dot circle uses directional form`() {
         // Branch hits px·cx + py·cy without the conformal aw·cw term.
         val c = Circle(centerX = 0.0, centerY = 0.0, radius = 1.0)   // cx=0, cy=0
-        // Direction (1, 0): both cx and cy are 0 here → dot is 0.
+        // FlatDirection (1, 0): both cx and cy are 0 here → dot is 0.
         assertEquals(0.0, FlatPoint(1.0, 0.0, pz = 0.0) dot c)
     }
 
@@ -243,4 +246,17 @@ class DotTest {
         val inner = Circle(centerX = 0.0, centerY = 0.0, radius = 1.0)
         assertTrue((outer dot inner) < 0)
     }
+
+    /*
+    DUALITY
+    */
+
+    @Test
+    fun `the dot of two round points is minus the dot of their dual circles`() = sweep {
+        val p = nonNullRoundPoint()
+        val q = nonNullRoundPoint()
+        assertNear(-(dual(p) dot dual(q)), p dot q, "$p dot $q")
+    }
 }
+
+private fun dual(a: RoundPoint): Circle = Circle(cx = a.ax, cy = a.ay, cz = -a.aw, cw = -a.az)

@@ -94,8 +94,8 @@ class ProjectionTest {
     @Test
     fun `direction projects onto a line as its component along it`() {
         // The classic vector projection: (1,2) onto a horizontal line keeps (1,0).
-        val projected = Direction(1.0, 2.0) project Line(0.0, 1.0, -2.0)
-        assertEquals(Direction(1.0, 0.0), projected)
+        val projected = FlatDirection(1.0, 2.0) project Line(0.0, 1.0, -2.0)
+        assertEquals(FlatDirection(1.0, 0.0), projected)
     }
 
     /*
@@ -206,7 +206,7 @@ class ProjectionTest {
     fun `a segment projection needs a finite point and a finite segment`() {
         val segment = Segment(FlatPoint(0.0, 0.0), FlatPoint(4.0, 0.0))
         val horizonSegment = Circle(0.0, 0.0, 1.0).attitude.toSegment
-        assertFailsWith<AtInfinityException> { Direction(1.0, 1.0) project segment }
+        assertFailsWith<AtInfinityException> { FlatDirection(1.0, 1.0) project segment }
         assertFailsWith<AtInfinityException> { FlatPoint(1.0, 1.0) project horizonSegment }
     }
 }
