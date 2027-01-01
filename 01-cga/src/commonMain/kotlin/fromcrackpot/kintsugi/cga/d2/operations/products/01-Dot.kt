@@ -1,6 +1,7 @@
 package fromcrackpot.kintsugi.cga.d2.operations.products
 
 import fromcrackpot.kintsugi.cga.d2.shapes.primitives.Circle
+import fromcrackpot.kintsugi.cga.d2.shapes.primitives.Dipole
 import fromcrackpot.kintsugi.cga.d2.shapes.primitives.FlatPoint
 import fromcrackpot.kintsugi.cga.d2.shapes.primitives.Line
 import fromcrackpot.kintsugi.cga.d2.shapes.primitives.RoundPoint
@@ -30,6 +31,20 @@ public infix fun FlatPoint.dot(other: FlatPoint): Double {
     val dy = this.py - other.py
     return -0.5 * (dx * dx + dy * dy) + 0.0
 }
+
+/**
+ * `FlatPoint dot RoundPoint => Double`<br>
+ * Returns the raw inner product of the flat point and the round point. It is `−½·d²` for points `d`
+ * apart, so zero when two finite positions coincide.
+ *
+ * - The `−½·d²` reading holds for a plain round point. A point carrying its own `aw` shifts the value.
+ * - At infinity there is no distance reading.
+ *
+ * @receiver The flat point.
+ * @param point The round point.
+ * @return The raw inner product.
+ */
+public infix fun FlatPoint.dot(point: RoundPoint): Double = this.toRound dot point
 
 /**
  * `FlatPoint dot Line => Double`<br>
@@ -83,6 +98,20 @@ public infix fun RoundPoint.dot(other: RoundPoint): Double =
     this.ax * other.ax + this.ay * other.ay - this.az * other.aw - this.aw * other.az
 
 /**
+ * `RoundPoint dot FlatPoint => Double`<br>
+ * Returns the raw inner product of the round point and the flat point. It is `−½·d²` for points `d`
+ * apart, so zero when two finite positions coincide.
+ *
+ * - The `−½·d²` reading holds for a plain round point. A point carrying its own `aw` shifts the value.
+ * - At infinity there is no distance reading.
+ *
+ * @receiver The round point.
+ * @param flatPoint The flat point.
+ * @return The raw inner product.
+ */
+public infix fun RoundPoint.dot(flatPoint: FlatPoint): Double = flatPoint dot this
+
+/**
  * `RoundPoint dot Line => Double`<br>
  * Returns the line's equation evaluated at the point. The result is the raw signed distance to
  * the line, zero on it.
@@ -116,8 +145,73 @@ public infix fun RoundPoint.dot(circle: Circle): Double =
     circle.cx * this.ax + circle.cy * this.ay + circle.cz * this.az + circle.cw * this.aw
 
 /*
+LINE
+ */
+
+/**
+ * `Line dot Line => Double`<br>
+ * Returns the raw inner product of two lines. It is zero when they cross at right angles.
+ *
+ * - Reversing either line negates the value.
+ *
+ * @receiver The first line.
+ * @param other The second line.
+ * @return The raw inner product, minus the cosine of the angle between the lines' normals.
+ */
+public infix fun Line.dot(other: Line): Double =
+    -(this.gx * other.gx + this.gy * other.gy) + 0.0
+
+/**
+ * `Line dot Circle => Double`<br>
+ * Returns the raw inner product of the line and the circle. It is zero when the line runs through
+ * the circle's center, crossing it at right angles.
+ *
+ * - Reversing the line, or flipping the circle inside-out, negates the value.
+ *
+ * @receiver The line.
+ * @param circle The circle.
+ * @return The raw inner product, minus the signed distance from a classic circle's center to the line.
+ */
+public infix fun Line.dot(circle: Circle): Double =
+    // Strict grade-3 𝐆 dot with the line's e321 weight at zero.
+    -(this.gx * circle.cx + this.gy * circle.cy) + this.gz * circle.cw + 0.0
+
+/*
+DIPOLE
+ */
+
+/**
+ * `Dipole dot Dipole => Double`<br>
+ * Returns the raw inner product of two dipoles. It is zero when a circle through the first dipole's
+ * endpoints swaps the second's under inversion.
+ *
+ * - Reversing either dipole negates the value.
+ *
+ * @receiver The first dipole.
+ * @param other The second dipole.
+ * @return The raw inner product, minus the squared radius for a dipole with itself.
+ */
+public infix fun Dipole.dot(other: Dipole): Double =
+    // Strict grade-2 𝐆 dot: e23↔e42 = +1, e31↔e41 = −1, e12·e12 = +1, e43·e43 = −1.
+    this.gx * other.py + this.py * other.gx - this.gy * other.px - this.px * other.gy +
+        this.gz * other.gz - this.pz * other.pz + 0.0
+
+/*
 CIRCLE
  */
+
+/**
+ * `Circle dot Line => Double`<br>
+ * Returns the raw inner product of the circle and the line. It is zero when the line runs through
+ * the circle's center, crossing it at right angles.
+ *
+ * - Reversing the line, or flipping the circle inside-out, negates the value.
+ *
+ * @receiver The circle.
+ * @param line The line.
+ * @return The raw inner product, minus the signed distance from a classic circle's center to the line.
+ */
+public infix fun Circle.dot(line: Line): Double = line dot this
 
 /**
  * `Circle dot Circle => Double`<br>

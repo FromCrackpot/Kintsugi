@@ -8,7 +8,7 @@ import fromcrackpot.kintsugi.scenegraph.nodes.*
 import fromcrackpot.kintsugi.scenegraph.nodes.GroupNode
 import fromcrackpot.kintsugi.scenegraph.nodes.composites.*
 import fromcrackpot.kintsugi.scenegraph.nodes.primitives.*
-import fromcrackpot.kintsugi.scenegraph.style.ShapeColor
+import fromcrackpot.kintsugi.scenegraph.style.Color
 import fromcrackpot.kintsugi.scenegraph.style.ShapeStrokeCap
 import fromcrackpot.kintsugi.scenegraph.style.ShapeStyle
 import kotlin.test.Test
@@ -61,8 +61,8 @@ class PolylineTest {
         val shape = parseSvg(ONE_POLYLINE_SVG).children.single() as ShapeNode
         assertEquals(
             ShapeStyle(
-                fill = ShapeColor.NONE,
-                stroke = ShapeColor.rgb(0x00, 0x00, 0xFF),
+                fill = Color.NONE,
+                stroke = Color.rgb(0x00, 0x00, 0xFF),
                 strokeWidth = 2.0,
             ),
             shape.style,
@@ -72,7 +72,7 @@ class PolylineTest {
     @Test fun `unstyled polyline materialises SVG defaults - fill black - stroke none - width 1`() {
         val shape = parseSvg(BARE_POLYLINE_SVG).children.single() as ShapeNode
         assertEquals(
-            ShapeStyle(fill = ShapeColor.BLACK, stroke = ShapeColor.NONE, strokeWidth = 1.0),
+            ShapeStyle(fill = Color.BLACK, stroke = Color.NONE, strokeWidth = 1.0),
             shape.style,
         )
     }
@@ -109,8 +109,8 @@ class PolylineTest {
                 PolylineNode(
                     CHAIN,
                     ShapeStyle(
-                        fill = ShapeColor.NONE,
-                        stroke = ShapeColor.rgb(0x00, 0x00, 0xFF),
+                        fill = Color.NONE,
+                        stroke = Color.rgb(0x00, 0x00, 0xFF),
                         strokeWidth = 2.0,
                     ),
                 )
@@ -130,7 +130,7 @@ class PolylineTest {
                 PolylineNode(
                     CHAIN,
                     ShapeStyle(
-                        stroke = ShapeColor.rgb(0x00, 0x00, 0xFF),
+                        stroke = Color.rgb(0x00, 0x00, 0xFF),
                         strokeWidth = 4.0,
                         strokeCap = ShapeStrokeCap.ROUND,
                     ),

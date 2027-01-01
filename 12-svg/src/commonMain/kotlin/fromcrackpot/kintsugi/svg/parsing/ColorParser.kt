@@ -1,27 +1,27 @@
 package fromcrackpot.kintsugi.svg.parsing
 
-import fromcrackpot.kintsugi.scenegraph.style.ShapeColor
+import fromcrackpot.kintsugi.scenegraph.style.Color
 import fromcrackpot.kintsugi.svg.UnsupportedPaintException
 import fromcrackpot.kintsugi.svg.presentationAttr
 import nl.adaptivity.xmlutil.XmlReader
 
 /**
- * Recognized: `none` (→ `ShapeColor.NONE`), `#rgb`, `#rrggbb`, `#rgba`, `#rrggbbaa`,
+ * Recognized: `none` (→ `Color.NONE`), `#rgb`, `#rrggbb`, `#rgba`, `#rrggbbaa`,
  * `rgb(r,g,b)`, `rgba(r,g,b,a)` (a in 0..1).
  *
  * Canonicalization: any zero-alpha color (`#00000000`, `#12345600`, `rgba(255,0,0,0)`, …)
- * collapses to [ShapeColor.NONE]. The SVG model treats every fully-transparent paint as
+ * collapses to [Color.NONE]. The SVG model treats every fully-transparent paint as
  * "no paint."
  */
-internal fun parseColor(raw: String): ShapeColor? {
+internal fun parseColor(raw: String): Color? {
     val v = raw.trim().lowercase()
     if (v.isEmpty()) return null
-    if (v == "none") return ShapeColor.NONE
+    if (v == "none") return Color.NONE
     val parsed = parseHex(v) ?: parseRgbFunctional(v) ?: return null
-    return if (parsed.a == 0) ShapeColor.NONE else parsed
+    return if (parsed.a == 0) Color.NONE else parsed
 }
 
-private fun parseHex(v: String): ShapeColor? {
+private fun parseHex(v: String): Color? {
     if (!v.startsWith('#')) return null
     val hex = v.substring(1)
     return when (hex.length) {
@@ -29,33 +29,33 @@ private fun parseHex(v: String): ShapeColor? {
             val r = hex.nibble(0) ?: return null
             val g = hex.nibble(1) ?: return null
             val b = hex.nibble(2) ?: return null
-            ShapeColor.rgb(r * 0x11, g * 0x11, b * 0x11)
+            Color.rgb(r * 0x11, g * 0x11, b * 0x11)
         }
         4 -> {
             val r = hex.nibble(0) ?: return null
             val g = hex.nibble(1) ?: return null
             val b = hex.nibble(2) ?: return null
             val a = hex.nibble(3) ?: return null
-            ShapeColor.rgb(r * 0x11, g * 0x11, b * 0x11, a * 0x11)
+            Color.rgb(r * 0x11, g * 0x11, b * 0x11, a * 0x11)
         }
         6 -> {
             val r = hex.byteAt(0) ?: return null
             val g = hex.byteAt(2) ?: return null
             val b = hex.byteAt(4) ?: return null
-            ShapeColor.rgb(r, g, b)
+            Color.rgb(r, g, b)
         }
         8 -> {
             val r = hex.byteAt(0) ?: return null
             val g = hex.byteAt(2) ?: return null
             val b = hex.byteAt(4) ?: return null
             val a = hex.byteAt(6) ?: return null
-            ShapeColor.rgb(r, g, b, a)
+            Color.rgb(r, g, b, a)
         }
         else -> null
     }
 }
 
-private fun parseRgbFunctional(v: String): ShapeColor? {
+private fun parseRgbFunctional(v: String): Color? {
     val withAlpha = v.startsWith("rgba(")
     val opaque = v.startsWith("rgb(")
     if (!withAlpha && !opaque) return null
@@ -68,11 +68,11 @@ private fun parseRgbFunctional(v: String): ShapeColor? {
     val r = parts[0].toIntOrNull()?.takeIf { it in 0..255 } ?: return null
     val g = parts[1].toIntOrNull()?.takeIf { it in 0..255 } ?: return null
     val b = parts[2].toIntOrNull()?.takeIf { it in 0..255 } ?: return null
-    if (!withAlpha) return ShapeColor.rgb(r, g, b)
+    if (!withAlpha) return Color.rgb(r, g, b)
 
     val a = parts[3].toDoubleOrNull() ?: return null
     val alphaByte = (a.coerceIn(0.0, 1.0) * 255.0 + 0.5).toInt().coerceIn(0, 255)
-    return ShapeColor.rgb(r, g, b, alphaByte)
+    return Color.rgb(r, g, b, alphaByte)
 }
 
 private fun String.nibble(i: Int): Int? = this[i].digitToIntOrNull(16)
@@ -89,7 +89,7 @@ private fun String.byteAt(i: Int): Int? {
  * One exception covers both fill and stroke, since their color parsing is identical. A `k:chrome`
  * listed attribute reads as absent.
  */
-internal fun XmlReader.readColorAttr(name: String, location: String?): ShapeColor? =
+internal fun XmlReader.readColorAttr(name: String, location: String?): Color? =
     presentationAttr(name)?.let { raw ->
         parseColor(raw) ?: throw UnsupportedPaintException(raw, location)
     }

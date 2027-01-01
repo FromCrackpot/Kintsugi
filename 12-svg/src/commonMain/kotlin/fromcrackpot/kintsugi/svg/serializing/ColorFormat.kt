@@ -1,15 +1,15 @@
 package fromcrackpot.kintsugi.svg.serializing
 
-import fromcrackpot.kintsugi.scenegraph.style.ShapeColor
+import fromcrackpot.kintsugi.scenegraph.style.Color
 import nl.adaptivity.xmlutil.XmlWriter
 
 /**
  * Canonical SVG paint serialization. Any fully-transparent color (`alpha == 0`) collapses to
- * `"none"`, the canonical SVG spelling for "no paint." `#00000000` and `ShapeColor.NONE` are
+ * `"none"`, the canonical SVG spelling for "no paint." `#00000000` and `Color.NONE` are
  * the same equivalence class under data-class equality and both emit `"none"`. Opaque colors
  * emit 6-digit hex (`#rrggbb`); partial alpha emits 8-digit hex (`#rrggbbaa`).
  */
-internal fun ShapeColor.formatHex(): String {
+internal fun Color.formatHex(): String {
     if (a == 0) return "none"
     return buildString {
         append('#')
@@ -26,6 +26,6 @@ private fun StringBuilder.appendHexByte(v: Int) {
 }
 
 /** Write an SVG paint attribute (e.g. `fill="#ff0000"`) using the canonical hex spelling. */
-internal fun XmlWriter.colorAttr(name: String, color: ShapeColor) {
+internal fun XmlWriter.colorAttr(name: String, color: Color) {
     attribute(null, name, null, color.formatHex())
 }

@@ -3,6 +3,8 @@ package fromcrackpot.kintsugi.brickit.harness
 import fromcrackpot.kintsugi.brickit.BrickIt
 import fromcrackpot.kintsugi.brickit.BrickItAssets
 import fromcrackpot.kintsugi.brickit.BrickItSounds
+import fromcrackpot.kintsugi.brickit.LEVELS
+import fromcrackpot.kintsugi.brickit.Progress
 import fromcrackpot.kintsugi.gameengine.AssetScope
 import fromcrackpot.kintsugi.gameengine.Sound
 import fromcrackpot.kintsugi.scenegraph.nodes.composites.PolygonNode
@@ -17,16 +19,17 @@ internal val moduleDir: File = File(System.getProperty("user.dir")).let { cwd ->
 private fun scope() = AssetScope { path -> moduleDir.resolve("src/commonMain/composeResources/$path").readBytes() }
 
 // Mirrors App()'s boot construction, duplicated by design so the game file carries no harness seam.
-internal fun loadBrickIt(): BrickIt = runBlocking {
+internal fun loadBrickIt(progress: Progress = Progress()): BrickIt = runBlocking {
     scope().run {
         BrickIt(
             BrickItAssets(
-                wall = loadAll<PolygonNode>("files/level-01.svg"),
+                wall = loadAll<PolygonNode>(LEVELS[progress.level]),
                 paddle = load<PolygonNode>("files/paddle.svg"),
                 ball = load<PolygonNode>("files/ball.svg"),
                 ballCharged = load<PolygonNode>("files/ball-charged.svg").style,
                 sounds = loadSounds(),
-            )
+            ),
+            progress,
         )
     }
 }

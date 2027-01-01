@@ -12,8 +12,9 @@ import fromcrackpot.kintsugi.scenegraph.nodes.GroupNode
  * [play] the distinct sounds its steps played, once per frame.
  *
  * - A frame with no world builds one. A frame with no anchor only anchors, at launch and restart alike.
- * - [interrupt] pauses stepping until a frame brings a press. The debug pause is separate.
+ * - [interrupt] pauses stepping until a frame brings a press, or until [resume]. The debug pause is separate.
  * - A loop built with `interruptible = false` ignores [interrupt] and keeps stepping.
+ * - [live] is the world itself, `null` until built. [stepped] tells whether the last frame built or stepped it.
  */
 internal class FrameLoop<W : World>(
     private val world: suspend () -> W,
@@ -33,8 +34,13 @@ internal class FrameLoop<W : World>(
     var interrupted: Boolean = false
         private set
 
+    var live: W? = null
+        private set
+
+    var stepped: Boolean = false
+        private set
+
     private val stepSize = 1.0 / tickRate
-    private var live: W? = null
     private var last: Long? = null
     private var paused = false
     private var showFps = false
@@ -43,6 +49,7 @@ internal class FrameLoop<W : World>(
     private val heard = LinkedHashSet<Sound>()
 
     suspend fun frame(now: Long) {
+        stepped = false
         val w = live ?: return rebuild()
         val anchor = last
         // FrameLoopTest: no catch-up after unpause. Paused frames advance the anchor too.
@@ -76,12 +83,17 @@ internal class FrameLoop<W : World>(
     }
 
     private fun W.advance(dt: Double, input: Input) {
+        stepped = true
         step(dt, input)
         heard += played
     }
 
     fun interrupt() {
         if (interruptible) interrupted = true
+    }
+
+    fun resume() {
+        interrupted = false
     }
 
     private fun debugKeys(interval: Long, keys: Keys) {
@@ -119,6 +131,7 @@ internal class FrameLoop<W : World>(
     private suspend fun rebuild() {
         val w = world()
         live = w
+        stepped = true
         show(w.root)
         last = null // FrameLoopTest: no burst after restart
     }

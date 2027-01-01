@@ -166,6 +166,7 @@ class JoinTest {
         assertSameShape(dual(r) meet dual(p), dual(r join p))
         assertSameShape(dual(r) meet dual(s), dualAtInfinity(r join s))
         assertSameShape(dual(r) meet dual(dipole), dual(dipole join r))
+        assertSameShape(dual(p) meet dual(dipole), dual(dipole join p))
     }
 }
 

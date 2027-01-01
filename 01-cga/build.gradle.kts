@@ -1,6 +1,3 @@
-@file:OptIn(ExperimentalWasmDsl::class)
-
-import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
@@ -19,6 +16,8 @@ dokka {
 kotlin {
     jvmToolchain(25)
     explicitApi()
+    // KT-90674: false "never written to" on a var inside a property initializer. Remove at Kotlin 2.5.20.
+    compilerOptions { freeCompilerArgs.add("-Xwarning-level=CAN_BE_VAL:disabled") }
 
     jvm()
     android {
@@ -30,11 +29,8 @@ kotlin {
     wasmJs {
         browser()
     }
-    // -Pios: a compile-only check until the tests run on a simulator. Publishing refuses it (root build).
-    if (providers.gradleProperty("ios").isPresent) {
-        iosArm64()
-        iosSimulatorArm64()
-    }
+    iosArm64()
+    iosSimulatorArm64()
 
     sourceSets {
         commonMain.dependencies {

@@ -12,17 +12,17 @@ import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.TextMeasurer
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
-import fromcrackpot.kintsugi.compose.drawing.drawShapes
+import fromcrackpot.kintsugi.compose.drawing.drawNode
 import fromcrackpot.kintsugi.scenegraph.SceneBounds
 import fromcrackpot.kintsugi.scenegraph.nodes.GroupNode
 import fromcrackpot.kintsugi.scenegraph.nodes.Node
-import fromcrackpot.kintsugi.scenegraph.nodes.ShapeNode
-import fromcrackpot.kintsugi.scenegraph.nodes.flattenShapes
 import fromcrackpot.kintsugi.scenegraph.style.ImaginaryChrome
 
 /**
- * Renders the scene graph under [root] onto a transparent Compose canvas. Every shape draws in
+ * Renders the scene graph under [root] onto a transparent Compose canvas. Every shape and text draws in
  * order with its own style, and the scene is uniformly fitted to the surface.
  *
  * - Each child of [root] is its own cached layer, redrawn only when another instance takes its place.
@@ -42,28 +42,25 @@ public fun Scene(
         Modifier.defaultMinSize(it.width.toFloat().dp, it.height.toFloat().dp)
     } ?: Modifier.defaultMinSize(400.dp, 300.dp)
     val density = LocalDensity.current.density
+    val measurer = rememberTextMeasurer()
 
     Box(modifier.then(minSize)) {
-        for (child in root.children) SceneLayer(child, root.bounds, density)
+        for (child in root.children) SceneLayer(child, root.bounds, density, measurer)
     }
 }
 
 // Skipped while node == last frame's, replaying its recorded layer. The compiler treats Node as
 // stable (rounded structural equals, identity fast path); sound only because nodes are immutable.
 @Composable
-private fun BoxScope.SceneLayer(node: Node, bounds: SceneBounds?, density: Float) {
+private fun BoxScope.SceneLayer(node: Node, bounds: SceneBounds?, density: Float, measurer: TextMeasurer) {
     Spacer(
         Modifier
             .matchParentSize()
             .graphicsLayer()
             .drawWithCache {
-                val shapes = when (node) {
-                    is ShapeNode -> listOf(node)
-                    is GroupNode -> node.flattenShapes()
-                }
                 val scale = fitScale(size, bounds, density)
                 val border = worldBorder(size, bounds, scale)
-                onDrawBehind { drawFitted(bounds, scale) { drawShapes(shapes, border) } }
+                onDrawBehind { drawFitted(bounds, scale) { drawNode(node, border, measurer) } }
             },
     )
 }

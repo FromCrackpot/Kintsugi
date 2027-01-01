@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg"
+     viewBox="0 0 800 600">
+    <use href="normal.svg" x="310" y="70"/>
+    <use href="normal.svg" x="370" y="70"/>
+    <use href="normal.svg" x="430" y="70"/>
+
+    <use href="normal.svg" x="250" y="100"/>
+    <use href="steel.svg" x="310" y="100"/>
+    <use href="steel.svg" x="370" y="100"/>
+    <use href="steel.svg" x="430" y="100"/>
+    <use href="normal.svg" x="490" y="100"/>
+
+    <use href="normal.svg" x="190" y="130"/>
+    <use href="steel.svg" x="250" y="130"/>
+    <use href="normal.svg" x="310" y="130"/>
+    <use href="normal.svg" x="370" y="130"/>
+    <use href="normal.svg" x="430" y="130"/>
+    <use href="steel.svg" x="490" y="130"/>
+    <use href="normal.svg" x="550" y="130"/>
+
+    <use href="normal.svg" x="130" y="160"/>
+    <use href="steel.svg" x="190" y="160"/>
+    <use href="normal.svg" x="250" y="160"/>
+    <use href="normal.svg" x="310" y="160"/>
+    <use href="steel.svg" x="370" y="160"/>
+    <use href="normal.svg" x="430" y="160"/>
+    <use href="normal.svg" x="490" y="160"/>
+    <use href="steel.svg" x="550" y="160"/>
+    <use href="normal.svg" x="610" y="160"/>
+
+    <use href="normal.svg" x="130" y="190"/>
+    <use href="steel.svg" x="190" y="190"/>
+    <use href="normal.svg" x="250" y="190"/>
+    <use href="steel.svg" x="310" y="190"/>
+    <use href="normal.svg" x="370" y="190"/>
+    <use href="steel.svg" x="430" y="190"/>
+    <use href="normal.svg" x="490" y="190"/>
+    <use href="steel.svg" x="550" y="190"/>
+    <use href="normal.svg" x="610" y="190"/>
+
+    <use href="normal.svg" x="130" y="220"/>
+    <use href="steel.svg" x="190" y="220"/>
+    <use href="normal.svg" x="250" y="220"/>
+    <use href="steel.svg" x="310" y="220"/>
+    <use href="gold.svg" x="370" y="220"/>
+    <use href="steel.svg" x="430" y="220"/>
+    <use href="normal.svg" x="490" y="220"/>
+    <use href="steel.svg" x="550" y="220"/>
+    <use href="normal.svg" x="610" y="220"/>
+
+    <use href="normal.svg" x="130" y="250"/>
+    <use href="steel.svg" x="190" y="250"/>
+    <use href="normal.svg" x="250" y="250"/>
+    <use href="steel.svg" x="310" y="250"/>
+    <use href="normal.svg" x="370" y="250"/>
+    <use href="steel.svg" x="430" y="250"/>
+    <use href="normal.svg" x="490" y="250"/>
+    <use href="steel.svg" x="550" y="250"/>
+    <use href="normal.svg" x="610" y="250"/>
+
+    <use href="normal.svg" x="130" y="280"/>
+    <use href="steel.svg" x="190" y="280"/>
+    <use href="normal.svg" x="250" y="280"/>
+    <use href="normal.svg" x="310" y="280"/>
+    <use href="steel.svg" x="370" y="280"/>
+    <use href="normal.svg" x="430" y="280"/>
+    <use href="normal.svg" x="490" y="280"/>
+    <use href="steel.svg" x="550" y="280"/>
+    <use href="normal.svg" x="610" y="280"/>
+
+    <use href="normal.svg" x="190" y="310"/>
+    <use href="steel.svg" x="250" y="310"/>
+    <use href="normal.svg" x="310" y="310"/>
+    <use href="normal.svg" x="370" y="310"/>
+    <use href="normal.svg" x="430" y="310"/>
+    <use href="steel.svg" x="490" y="310"/>
+    <use href="normal.svg" x="550" y="310"/>
+
+    <use href="normal.svg" x="250" y="340"/>
+    <use href="steel.svg" x="310" y="340"/>
+    <use href="steel.svg" x="370" y="340"/>
+    <use href="steel.svg" x="430" y="340"/>
+    <use href="normal.svg" x="490" y="340"/>
+
+    <use href="normal.svg" x="310" y="370"/>
+    <use href="normal.svg" x="370" y="370"/>
+    <use href="normal.svg" x="430" y="370"/>
+</svg>

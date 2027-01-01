@@ -8,7 +8,7 @@ import fromcrackpot.kintsugi.scenegraph.SceneBounds
 import fromcrackpot.kintsugi.scenegraph.nodes.primitives.FlatPointNode
 import fromcrackpot.kintsugi.scenegraph.nodes.composites.PolygonNode
 import fromcrackpot.kintsugi.scenegraph.nodes.ShapeNode
-import fromcrackpot.kintsugi.scenegraph.style.ShapeColor
+import fromcrackpot.kintsugi.scenegraph.style.Color
 import fromcrackpot.kintsugi.scenegraph.style.ShapeDash
 import fromcrackpot.kintsugi.scenegraph.style.ShapeStyle
 import fromcrackpot.kintsugi.svg.KATTR_FLAGS
@@ -84,7 +84,7 @@ private fun flatPointFrom(
     y: Double?,
     width: Double?,
     height: Double?,
-    fill: ShapeColor?,
+    fill: Color?,
     dash: ShapeDash?,
     tags: Set<String>,
     viewBox: SceneBounds,
@@ -131,8 +131,8 @@ private fun rectangleFrom(
     rx: Double?,
     ry: Double?,
     flags: String?,
-    fill: ShapeColor?,
-    stroke: ShapeColor?,
+    fill: Color?,
+    stroke: Color?,
     strokeWidth: Double?,
     dash: ShapeDash?,
     tags: Set<String>,

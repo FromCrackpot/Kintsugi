@@ -20,7 +20,8 @@ val PADDLE_TILT_RATE = PADDLE_MAX_TILT * 12.0
 // Tip return's horizontal speed: a vertical drop mirrored off the fully tilted paddle leaves 2·tilt off vertical
 internal val PADDLE_TIP_VX = BALL_SPEED * tan((PADDLE_MAX_TILT * 2.0).radians)
 
-class Paddle(node: PolygonNode) : PolygonEntity(node), Tilting {
+class Paddle(node: PolygonNode) : PolygonEntity(node),
+    Tilting {
 
     override var tiltTarget: Angle = 0.rad
     override val tiltRate: Angle get() = PADDLE_TILT_RATE

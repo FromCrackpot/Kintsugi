@@ -41,6 +41,7 @@ class PaddleReturnTest {
             ballCharged = ShapeStyle.POLYGON,
             sounds = TEST_SOUNDS,
         ),
+        Progress(),
     )
 
     private fun step(world: BrickIt) = world.step(DT)

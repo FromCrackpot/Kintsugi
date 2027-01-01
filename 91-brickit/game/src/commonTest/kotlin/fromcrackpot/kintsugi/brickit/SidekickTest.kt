@@ -29,6 +29,7 @@ class SidekickTest {
             ballCharged = ShapeStyle.POLYGON,
             sounds = TEST_SOUNDS,
         ),
+        Progress(),
     )
 
     private val pushRight = Input.of(keysDown = setOf(Key.DirectionRight))

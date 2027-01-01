@@ -5,6 +5,7 @@ import fromcrackpot.kintsugi.scenegraph.nodes.GroupNode
 import fromcrackpot.kintsugi.scenegraph.nodes.Node
 import fromcrackpot.kintsugi.svg.KATTR_TYPE
 import fromcrackpot.kintsugi.svg.KTYPE_DIPOLE
+import fromcrackpot.kintsugi.svg.KTYPE_ROUND_POINT
 import fromcrackpot.kintsugi.svg.at
 import fromcrackpot.kintsugi.svg.kAttr
 import fromcrackpot.kintsugi.svg.warn
@@ -18,6 +19,8 @@ import nl.adaptivity.xmlutil.XmlReader
  *   chain the same way a bare `<g>` does for its children; its round-point children read `fill`
  *   and the dash pair from it. Stroke isn't load-bearing here (the chrome line takes its color
  *   from `style.fill`, not stroke).
+ * - `k:type="round-point"` → a [fromcrackpot.kintsugi.scenegraph.nodes.primitives.RoundPointNode], a sized
+ *   point's carrier (via [parseRoundPointGroup]). It overlays its attrs like a bare `<g>`.
  * - untagged (or unknown `k:type`, which warns) → [GroupNode], the bare-element-is-default
  *   pattern, mirroring bare `<circle>`/`<line>`. This `<g>`'s own presentation attrs overlay
  *   the inherited chain; children see them as their nearest fallback. Nested groups parse with
@@ -30,6 +33,9 @@ internal fun XmlReader.parseGElement(viewBox: SceneBounds, inherited: InheritedS
     if (kType == KTYPE_DIPOLE) {
         // Tags ride the carrier <g> (the dipole's identity); k:tags on its children is ignored.
         return parseDipoleGroup(viewBox, inherited.child(readInheritedStyle(loc)), loc)
+    }
+    if (kType == KTYPE_ROUND_POINT) {
+        return parseRoundPointGroup(viewBox, inherited.child(readInheritedStyle(loc)), loc)
     }
     if (kType != null) {
         warn("unknown k:type=\"$kType\" on <g>${at(loc)}; treating as a group")

@@ -1,6 +1,3 @@
-@file:OptIn(ExperimentalWasmDsl::class)
-
-import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
@@ -30,11 +27,8 @@ kotlin {
     wasmJs {
         browser()
     }
-    // -Pios: a compile-only check until the tests run on a simulator. Publishing refuses it (root build).
-    if (providers.gradleProperty("ios").isPresent) {
-        iosArm64()
-        iosSimulatorArm64()
-    }
+    iosArm64()
+    iosSimulatorArm64()
 
     sourceSets {
         commonTest.dependencies {

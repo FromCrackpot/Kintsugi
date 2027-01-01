@@ -56,13 +56,13 @@ subprojects {
 
     val moduleName = name
     plugins.withId("maven-publish") {
-        val ios = providers.gradleProperty("ios").isPresent
-        tasks.withType<AbstractPublishToMaven>().configureEach {
-            doFirst { check(!ios) { "refusing to publish with -Pios: iOS artifacts wait until the tests run on a simulator" } }
-        }
         // published .module files name each file after its archive → archives carry the kintsugi- prefix too
         plugins.withType<BasePlugin> {
             extensions.configure<BasePluginExtension> { archivesName.set("kintsugi-$moduleName") }
+        }
+        // KGP names the iOS klibs itself, ignoring archivesName
+        tasks.withType<Zip>().matching { it.name.startsWith("ios") && it.name.endsWith("Klib") }.configureEach {
+            archiveBaseName.set("kintsugi-$moduleName-${name.removeSuffix("Klib").lowercase()}")
         }
         extensions.configure<PublishingExtension> {
             repositories {

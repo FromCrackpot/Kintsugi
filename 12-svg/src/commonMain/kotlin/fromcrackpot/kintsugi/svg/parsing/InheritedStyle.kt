@@ -1,14 +1,16 @@
 package fromcrackpot.kintsugi.svg.parsing
 
-import fromcrackpot.kintsugi.scenegraph.style.ShapeColor
+import fromcrackpot.kintsugi.scenegraph.style.Color
 import fromcrackpot.kintsugi.scenegraph.style.ShapeStrokeCap
+import fromcrackpot.kintsugi.scenegraph.style.TextAlign
 import fromcrackpot.kintsugi.svg.kTags
 import fromcrackpot.kintsugi.svg.presentationAsDouble
 import nl.adaptivity.xmlutil.XmlReader
 
 /**
  * The presentation attributes (`fill`, `stroke`, `stroke-width`, `stroke-linecap`,
- * `stroke-dasharray`, `stroke-dashoffset`) inherited from ancestor `<g>`/`<svg>`/`<use>` elements:
+ * `stroke-dasharray`, `stroke-dashoffset`, `font-size`, `text-anchor`) inherited from ancestor
+ * `<g>`/`<svg>`/`<use>` elements:
  * SVG's attribute-inheritance model, materialized.
  *
  * - Per-property resolution at each shape: own attr → this inherited chain (nearest ancestor
@@ -19,16 +21,19 @@ import nl.adaptivity.xmlutil.XmlReader
  *   `:scene-graph`'s "no style cascade" rule.
  * - Scoped to the attributes each element's parser already consumes (flat-point rect→fill;
  *   rectangle→fill/stroke/stroke-width; round-point→fill; circle→fill/stroke/stroke-width;
- *   line→stroke/stroke-width/stroke-linecap). The dash pair applies to every shape element.
+ *   line→stroke/stroke-width/stroke-linecap; text→fill/font-size/text-anchor). The dash pair
+ *   applies to every shape element.
  * - [dashArray]: empty = authored `none`; `null` = unset.
  */
 internal data class InheritedStyle(
-    val fill: ShapeColor? = null,
-    val stroke: ShapeColor? = null,
+    val fill: Color? = null,
+    val stroke: Color? = null,
     val strokeWidth: Double? = null,
     val strokeCap: ShapeStrokeCap? = null,
     val dashArray: List<Double>? = null,
     val dashOffset: Double? = null,
+    val fontSize: Double? = null,
+    val textAlign: TextAlign? = null,
     val tags: Set<String> = emptySet(),
 ) {
     /**
@@ -44,12 +49,14 @@ internal data class InheritedStyle(
             strokeCap = own.strokeCap ?: strokeCap,
             dashArray = own.dashArray ?: dashArray,
             dashOffset = own.dashOffset ?: dashOffset,
+            fontSize = own.fontSize ?: fontSize,
+            textAlign = own.textAlign ?: textAlign,
             tags = tags + own.tags,
         )
 }
 
 /**
- * Read the six inheritable presentation attributes off the current element (`<svg>` root, a `<g>`
+ * Read the eight inheritable presentation attributes off the current element (`<svg>` root, a `<g>`
  * or a `<use>`) into an [InheritedStyle] layer. Used to seed the chain at the root and to overlay
  * each nested element's own attrs via [InheritedStyle.child].
  */
@@ -61,5 +68,7 @@ internal fun XmlReader.readInheritedStyle(location: String?): InheritedStyle =
         strokeCap = readStrokeCapAttr("stroke-linecap", location),
         dashArray = readDashArrayAttr(location),
         dashOffset = readDashOffsetAttr(location),
+        fontSize = readFontSizeAttr(location),
+        textAlign = readTextAnchorAttr(location),
         tags = kTags(),
     )

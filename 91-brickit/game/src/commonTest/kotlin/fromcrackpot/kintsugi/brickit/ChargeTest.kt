@@ -7,19 +7,17 @@ import fromcrackpot.kintsugi.cga.d2.shapes.primitives.FlatDirection
 import fromcrackpot.kintsugi.cga.d2.shapes.primitives.FlatPoint
 import fromcrackpot.kintsugi.cga.d2.transforms.T
 import fromcrackpot.kintsugi.cga.d2.transforms.composites.times
-import fromcrackpot.kintsugi.gameengine.Restart
 import fromcrackpot.kintsugi.scenegraph.nodes.composites.PolygonNode
-import fromcrackpot.kintsugi.scenegraph.style.ShapeColor
+import fromcrackpot.kintsugi.scenegraph.style.Color
 import fromcrackpot.kintsugi.scenegraph.style.ShapeStyle
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 private const val DT = 1.0 / 120
 private val PLAIN = ShapeStyle.POLYGON
-private val CHARGED = ShapeStyle.POLYGON.copy(fill = ShapeColor.GREEN)
+private val CHARGED = ShapeStyle.POLYGON.copy(fill = Color.GREEN)
 
 class ChargeTest {
 
@@ -39,6 +37,7 @@ class ChargeTest {
             ballCharged = CHARGED,
             sounds = TEST_SOUNDS,
         ),
+        Progress(),
     )
 
     private fun step(world: BrickIt) = world.step(DT)
@@ -229,10 +228,12 @@ class ChargeTest {
     }
 
     @Test
-    fun `a gold brick restarts the round - charged ball or not`() {
+    fun `a gold brick completes the level - charged ball or not`() {
         val w = world().apply { ball = ball.withCharge(FULL_CHARGE) }
 
-        assertFailsWith<Restart> { w.hitBrickAt(-70.0) }
+        w.hitBrickAt(-70.0)
+
+        assertTrue(w.bricks.children.isEmpty())
     }
 
     /* CONTACT ORDER */

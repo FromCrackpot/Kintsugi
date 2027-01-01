@@ -7,7 +7,7 @@ import fromcrackpot.kintsugi.scenegraph.*
 import fromcrackpot.kintsugi.scenegraph.nodes.*
 import fromcrackpot.kintsugi.scenegraph.nodes.composites.*
 import fromcrackpot.kintsugi.scenegraph.nodes.primitives.*
-import fromcrackpot.kintsugi.scenegraph.style.ShapeColor
+import fromcrackpot.kintsugi.scenegraph.style.Color
 import fromcrackpot.kintsugi.scenegraph.style.ShapeStrokeCap
 import fromcrackpot.kintsugi.scenegraph.style.ShapeStyle
 import kotlin.test.*
@@ -25,7 +25,7 @@ class SegmentTest {
         val root = parseSvg(LINE_SEGMENT_SVG)
         val expected = Segment(FlatPoint(-30.0, 30.0), FlatPoint(30.0, -30.0))
         // SVG defaults applied at parse: stroke=none, stroke-width=1.
-        val defaultStyle = ShapeStyle(stroke = ShapeColor.NONE, strokeWidth = 1.0)
+        val defaultStyle = ShapeStyle(stroke = Color.NONE, strokeWidth = 1.0)
         assertEquals(
             listOf(SegmentNode(expected, defaultStyle)),
             root.children,
@@ -35,7 +35,7 @@ class SegmentTest {
     @Test fun `bare line carries stroke and stroke-width style`() {
         val root = parseSvg(LINE_SEGMENT_STYLED_SVG)
         val shape = root.children.single() as ShapeNode
-        assertEquals(ShapeStyle(stroke = ShapeColor(0xFFFF0000UL), strokeWidth = 2.0), shape.style)
+        assertEquals(ShapeStyle(stroke = Color(0xFFFF0000UL), strokeWidth = 2.0), shape.style)
     }
 
     @Test fun `bare line without stroke-linecap defaults to Butt`() {
@@ -46,7 +46,7 @@ class SegmentTest {
     @Test fun `bare line carries a round stroke-linecap`() {
         val shape = parseSvg(LINE_SEGMENT_ROUNDCAP_SVG).children.single() as ShapeNode
         assertEquals(
-            ShapeStyle(stroke = ShapeColor(0xFFFF0000UL), strokeWidth = 2.0, strokeCap = ShapeStrokeCap.ROUND),
+            ShapeStyle(stroke = Color(0xFFFF0000UL), strokeWidth = 2.0, strokeCap = ShapeStrokeCap.ROUND),
             shape.style,
         )
     }

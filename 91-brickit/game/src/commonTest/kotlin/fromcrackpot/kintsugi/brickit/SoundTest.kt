@@ -7,13 +7,11 @@ import fromcrackpot.kintsugi.cga.d2.shapes.primitives.FlatDirection
 import fromcrackpot.kintsugi.cga.d2.shapes.primitives.FlatPoint
 import fromcrackpot.kintsugi.cga.d2.transforms.T
 import fromcrackpot.kintsugi.cga.d2.transforms.composites.times
-import fromcrackpot.kintsugi.gameengine.Restart
 import fromcrackpot.kintsugi.gameengine.Sound
 import fromcrackpot.kintsugi.scenegraph.nodes.composites.PolygonNode
 import fromcrackpot.kintsugi.scenegraph.style.ShapeStyle
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
 
 private const val DT = 1.0 / 120
@@ -35,6 +33,7 @@ class SoundTest {
             ballCharged = ShapeStyle.POLYGON,
             sounds = TEST_SOUNDS,
         ),
+        Progress(),
     )
 
     private fun BrickIt.charged() = apply { ball = ball.withCharge(FULL_CHARGE) }
@@ -124,9 +123,10 @@ class SoundTest {
     }
 
     @Test
-    fun `the gold plays the level completed as the round restarts`() {
+    fun `the gold plays the level completed once - and the burst nothing`() {
         val w = world()
-        assertFailsWith<Restart> { w.hitBrickAt(-70.0) }
-        assertEquals(listOf(s.levelCompleted), w.played)
+        assertEquals(listOf(s.levelCompleted), w.hitBrickAt(-70.0))
+        w.step(DT)
+        assertEquals(emptyList(), w.played)
     }
 }

@@ -3,7 +3,7 @@ package fromcrackpot.kintsugi.compose.drawing.primitives
 import fromcrackpot.kintsugi.compose.tracing.canvasToTrace
 import fromcrackpot.kintsugi.cga.d2.shapes.primitives.FlatPoint
 import fromcrackpot.kintsugi.scenegraph.nodes.primitives.FlatPointNode
-import fromcrackpot.kintsugi.scenegraph.style.ShapeColor
+import fromcrackpot.kintsugi.scenegraph.style.Color
 import fromcrackpot.kintsugi.scenegraph.style.ShapeStyle
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -22,7 +22,7 @@ class FlatPointDrawTest {
         // CGA (50, 30) → canvas (100 + 50, 100 − 30) = (150, 70). Size 8 → top-left (146, 66).
         val shape = FlatPointNode(
             FlatPoint(50.0, 30.0),
-            ShapeStyle(fill = ShapeColor.rgb(0xff, 0, 0), size = 8.0),
+            ShapeStyle(fill = Color.rgb(0xff, 0, 0), size = 8.0),
         )
         val expected = "rect    tl=(146, 66) size=(8, 8)  fill=#ff0000"
         assertEquals(expected, canvasToTrace(listOf(shape), 200f, 200f))

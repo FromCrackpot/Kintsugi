@@ -1,6 +1,3 @@
-@file:OptIn(ExperimentalWasmDsl::class)
-
-import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
@@ -26,13 +23,10 @@ kotlin {
         // Library exception: CMP 1.12's checkComposeUiTestConfigurationForWasmJs needs it so wasm tests bundle Skiko (CMP-4906).
         binaries.executable()
     }
-    // -Pios: a compile-only check until the tests run on a simulator; the Xcode host (ios/) needs a Mac.
-    if (providers.gradleProperty("ios").isPresent) {
-        listOf(iosArm64(), iosSimulatorArm64()).forEach {
-            it.binaries.framework {
-                baseName = "BrickIt"
-                isStatic = true
-            }
+    listOf(iosArm64(), iosSimulatorArm64()).forEach {
+        it.binaries.framework {
+            baseName = "BrickIt"
+            isStatic = true
         }
     }
 
@@ -43,6 +37,7 @@ kotlin {
             implementation(compose.foundation)
             implementation(compose.ui)
             implementation(compose.components.resources)
+            implementation(libs.androidx.navigationevent.compose)
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)

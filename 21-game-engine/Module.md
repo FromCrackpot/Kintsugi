@@ -15,7 +15,8 @@ the scene drawn every frame.
 
 The engine surface, in five parts:
 
-- `Game`, the entry composable running the loop.
+- `Game`, the entry composable running the loop. Two slots take Compose UI over the scene: `overlay`
+  for the game's own, such as a win screen, and `pauseOverlay` for what a pause shows.
 - The world frame every game's state builds on. `World` holds `staged` properties. Its `scene`
   projection draws them in staging order unless overridden, and `root`, what the engine draws, is
   the scene plus what the engine draws over it. `step` runs the per-step `update` hook.
@@ -37,7 +38,8 @@ steps are done, `Game` plays what they recorded.
 |---|---|
 | One upload per sound | Equal sounds share one clip for the `Game`'s life, so a world rebuilt on `restart` costs no new upload. |
 | One start per frame | Equal sounds played within one frame start once. |
-| Voices ring out | A pause, an interruption or a `restart` lets playing sounds finish. Only `Game` leaving the composition stops them. |
+| Voices ring out | A pause, an interruption or a `restart` lets playing sounds finish. Only muting, or `Game` leaving the composition, stops them. |
+| Muting | `Game(muted = true)` plays nothing and cuts the playing sounds. Sounds skipped while muted never play later. |
 | A restart still sounds | What the restarting step played before `restart` plays too. |
 | No output, no sound | When the platform's audio output can't open or fails, the game runs on silently. |
 | A browser waits for a press | In a browser, sounds played before the page's first pointer or key press are silent. |

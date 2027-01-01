@@ -15,7 +15,7 @@ import nl.adaptivity.xmlutil.XmlReader
  * Each arm is a one-liner. The element's parser owns everything about the element: attribute
  * reads, the `k:type` fork (tagged reading vs untagged default), validation, construction.
  * Element identity is resolved by `k:type`, never by geometry. Any element outside the supported
- * set (`<rect>`, `<circle>`, `<line>`, `<polygon>`, `<polyline>`, `<g>`, `<use>`) raises
+ * set (`<rect>`, `<circle>`, `<line>`, `<polygon>`, `<polyline>`, `<text>`, `<g>`, `<use>`) raises
  * [UnsupportedSvgElementException].
  */
 internal fun XmlReader.parseGroupChildren(
@@ -36,6 +36,7 @@ internal fun XmlReader.parseGroupChildren(
                     "line" -> parseLineElement(viewBox, inherited)
                     "polygon" -> parsePolygonElement(viewBox, inherited)
                     "polyline" -> parsePolylineElement(viewBox, inherited)
+                    "text" -> parseTextElement(viewBox, inherited)
                     "g" -> parseGElement(viewBox, inherited, ctx)
                     "use" -> parseUseElement(viewBox, inherited, ctx)
                     else -> throw UnsupportedSvgElementException(localName, extLocationInfo?.toString())

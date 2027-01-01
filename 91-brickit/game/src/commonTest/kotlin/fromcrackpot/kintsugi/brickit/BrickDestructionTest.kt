@@ -1,5 +1,6 @@
 package fromcrackpot.kintsugi.brickit
 
+import androidx.compose.ui.input.key.Key
 import fromcrackpot.kintsugi.brickit.entities.BALL_SPEED
 import fromcrackpot.kintsugi.brickit.entities.BRICK_FRAGMENTS
 import fromcrackpot.kintsugi.cga.d2.shapes.composites.Polygon
@@ -9,14 +10,18 @@ import fromcrackpot.kintsugi.cga.d2.shapes.primitives.FlatPoint
 import fromcrackpot.kintsugi.cga.d2.transforms.T
 import fromcrackpot.kintsugi.cga.d2.transforms.composites.times
 import fromcrackpot.kintsugi.gameengine.Restart
+import fromcrackpot.kintsugi.gameengine.input.Input
 import fromcrackpot.kintsugi.scenegraph.nodes.GroupNode
 import fromcrackpot.kintsugi.scenegraph.nodes.composites.PolygonNode
 import fromcrackpot.kintsugi.scenegraph.nodes.flattenShapes
-import fromcrackpot.kintsugi.scenegraph.style.ShapeColor
+import fromcrackpot.kintsugi.scenegraph.style.Color
 import fromcrackpot.kintsugi.scenegraph.style.ShapeStyle
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertSame
 import kotlin.test.assertTrue
 
 private const val DT = 1.0 / 120
@@ -28,9 +33,10 @@ class BrickDestructionTest {
     private fun world(
         wall: List<PolygonNode> = listOf(
             PolygonNode(Polygon.Rectangle(FlatPoint(-100.0, 105.0), FlatPoint(-40.0, 135.0)), tags = setOf("brick", "gold")),
-            PolygonNode(Polygon.Rectangle(FlatPoint(-30.0, 105.0), FlatPoint(30.0, 135.0)), ShapeStyle.POLYGON.copy(fill = ShapeColor.WHITE)),
+            PolygonNode(Polygon.Rectangle(FlatPoint(-30.0, 105.0), FlatPoint(30.0, 135.0)), ShapeStyle.POLYGON.copy(fill = Color.WHITE)),
             PolygonNode(Polygon.Rectangle(FlatPoint(40.0, 105.0), FlatPoint(100.0, 135.0)), tags = setOf("brick", "steel")),
         ),
+        progress: Progress = Progress(),
     ): BrickIt = BrickIt(
         BrickItAssets(
             wall = wall,
@@ -39,6 +45,7 @@ class BrickDestructionTest {
             ballCharged = ShapeStyle.POLYGON,
             sounds = TEST_SOUNDS,
         ),
+        progress,
     )
 
     private fun step(world: BrickIt, dt: Double) = world.step(dt)
@@ -96,15 +103,85 @@ class BrickDestructionTest {
         assertEquals(FlatPoint(70.0, 96.5 + travel - 2.0 * depth), world.ball.centroid)
     }
 
+    /* WIN */
+
+    private fun completed(progress: Progress = Progress()) = world(progress = progress).apply {
+        aimBallUpAt(-70.0)
+        step(this, DT)
+    }
+
     @Test
-    fun `a gold brick ends the step with the restart signal - before any bounce`() {
-        val world = world()
-        world.aimBallUpAt(-70.0)
+    fun `a gold brick explodes the whole wall at once`() {
+        val wall = world().bricks.children
+        val world = completed()
 
-        assertFailsWith<Restart>("the gold contact restarts the round") { step(world, DT) }
+        assertTrue(world.bricks.children.isEmpty(), "every brick left the wall")
+        val expected = wall.flatMap { brick -> brick.split(BRICK_FRAGMENTS).map { PolygonNode(it, brick.style) } }
+        assertEquals(expected, (world.root.children.last() as GroupNode).flattenShapes(), "every brick's split is in flight")
+    }
 
-        assertEquals(3, world.bricks.children.size, "the discarded world's wall is untouched")
-        assertEquals(FlatDirection(0.0, BALL_SPEED), world.ball.velocity, "no bounce ran — the step ended at the signal")
+    @Test
+    fun `a completed level holds the ball and the paddle still`() {
+        val world = completed()
+        val (ball, paddle) = world.ball to world.paddle
+
+        repeat(240) { world.step(DT, Input.of(keysDown = setOf(Key.DirectionRight))) }
+
+        assertSame(ball, world.ball)
+        assertSame(paddle, world.paddle)
+    }
+
+    @Test
+    fun `the win waits for the last piece of the burst`() {
+        val world = completed()
+        assertNull(world.win)
+
+        while (world.root.children.last() is GroupNode) {
+            assertNull(world.win, "pieces are still in flight")
+            step(world, DT)
+        }
+        repeat(12) { step(world, DT) }
+
+        assertNotNull(world.win, "a tenth of a second later at most")
+    }
+
+    @Test
+    fun `a completed level restarts only on next level`() {
+        val world = completed()
+        step(world, 60.0)
+
+        world.nextLevel()
+
+        assertFailsWith<Restart> { step(world, DT) }
+    }
+
+    /* LEVELS */
+
+    @Test
+    fun `a completed level moves on to the next - the last one back to the first`() {
+        val progress = Progress()
+        val played = List(LEVELS.size + 1) {
+            progress.level.also { level ->
+                val world = completed(progress)
+                assertEquals(level, progress.level, "the level stays until the player moves on")
+                world.nextLevel()
+                assertFailsWith<Restart> { step(world, DT) }
+            }
+        }
+
+        assertEquals(LEVELS.indices + 0, played)
+    }
+
+    @Test
+    fun `steel and normal bricks leave the level alone`() {
+        val progress = Progress()
+        for (x in listOf(0.0, 70.0)) {
+            val world = world(progress = progress)
+            world.aimBallUpAt(x)
+            step(world, DT)
+        }
+
+        assertEquals(0, progress.level)
     }
 
     /* CONTACT ORDER */
@@ -139,7 +216,7 @@ class BrickDestructionTest {
     }
 
     @Test
-    fun `a gold brick behind a steel corner does not restart the round`() {
+    fun `a gold brick behind a steel corner does not complete the level`() {
         val world = cornerWorld("brick", "gold")
 
         world.landAcross(-300.0)

@@ -5,7 +5,7 @@ import fromcrackpot.kintsugi.cga.d2.shapes.composites.Polygon
 import fromcrackpot.kintsugi.cga.d2.shapes.composites.unaryMinus
 import fromcrackpot.kintsugi.cga.d2.shapes.primitives.FlatPoint
 import fromcrackpot.kintsugi.scenegraph.nodes.composites.PolygonNode
-import fromcrackpot.kintsugi.scenegraph.style.ShapeColor
+import fromcrackpot.kintsugi.scenegraph.style.Color
 import fromcrackpot.kintsugi.scenegraph.style.ShapeDash
 import fromcrackpot.kintsugi.scenegraph.style.ShapeStyle
 import kotlin.test.Test
@@ -26,7 +26,7 @@ class PolygonDrawTest {
         // Rectangles are Polygon quads now, so the trace records path bounds, not a rect event.
         val shape = PolygonNode(
             Polygon.Rectangle(FlatPoint(-40.0, -20.0), FlatPoint(40.0, 20.0)),
-            ShapeStyle(fill = ShapeColor.rgb(0xff, 0, 0)),
+            ShapeStyle(fill = Color.rgb(0xff, 0, 0)),
         )
         val expected = """
             path    tl=(60, 80) size=(80, 40)  fill=#ff0000
@@ -39,7 +39,7 @@ class PolygonDrawTest {
     fun `authored dash dashes the outline and leaves the fill alone`() {
         val shape = PolygonNode(
             Polygon.Rectangle(FlatPoint(-40.0, -20.0), FlatPoint(40.0, 20.0)),
-            ShapeStyle.POLYGON.copy(fill = ShapeColor.rgb(0xff, 0, 0), dash = ShapeDash(listOf(2.0, 2.0))),
+            ShapeStyle.POLYGON.copy(fill = Color.rgb(0xff, 0, 0), dash = ShapeDash(listOf(2.0, 2.0))),
         )
         val expected = """
             path    tl=(60, 80) size=(80, 40)  fill=#ff0000
@@ -55,8 +55,8 @@ class PolygonDrawTest {
         val shape = PolygonNode(
             Polygon.Rectangle(FlatPoint(10.0, 20.0), FlatPoint(40.0, 70.0)),
             ShapeStyle(
-                fill = ShapeColor.rgb(0xaa, 0xbb, 0xcc),
-                stroke = ShapeColor.rgb(0x11, 0x22, 0x33),
+                fill = Color.rgb(0xaa, 0xbb, 0xcc),
+                stroke = Color.rgb(0x11, 0x22, 0x33),
                 strokeWidth = 4.0,
             ),
         )
@@ -76,8 +76,8 @@ class PolygonDrawTest {
         val shape = PolygonNode(
             Polygon(listOf(FlatPoint(0.0, 0.0), FlatPoint(40.0, 0.0), FlatPoint(0.0, 30.0))),
             ShapeStyle(
-                fill = ShapeColor.rgb(0xff, 0, 0),
-                stroke = ShapeColor.rgb(0, 0, 0xff),
+                fill = Color.rgb(0xff, 0, 0),
+                stroke = Color.rgb(0, 0, 0xff),
                 strokeWidth = 2.0,
             ),
         )
@@ -96,7 +96,7 @@ class PolygonDrawTest {
         // The loop itself is drawable geometry, but the fill it declares isn't: skip + warn.
         val shape = PolygonNode(
             -Polygon.Rectangle(FlatPoint(-40.0, -20.0), FlatPoint(40.0, 20.0)),
-            ShapeStyle(fill = ShapeColor.rgb(0xff, 0, 0)),
+            ShapeStyle(fill = Color.rgb(0xff, 0, 0)),
         )
         assertEquals("", canvasToTrace(listOf(shape), 200f, 200f))
     }

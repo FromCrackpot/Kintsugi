@@ -9,7 +9,7 @@ import fromcrackpot.kintsugi.scenegraph.nodes.*
 import fromcrackpot.kintsugi.scenegraph.nodes.GroupNode
 import fromcrackpot.kintsugi.scenegraph.nodes.composites.*
 import fromcrackpot.kintsugi.scenegraph.nodes.primitives.*
-import fromcrackpot.kintsugi.scenegraph.style.ShapeColor
+import fromcrackpot.kintsugi.scenegraph.style.Color
 import fromcrackpot.kintsugi.scenegraph.style.ShapeStyle
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -48,8 +48,8 @@ class PolygonTest {
         val shape = parseSvg(ONE_POLYGON_SVG).children.single() as ShapeNode
         assertEquals(
             ShapeStyle(
-                fill = ShapeColor.rgb(0xFF, 0x00, 0x00),
-                stroke = ShapeColor.rgb(0x00, 0x00, 0xFF),
+                fill = Color.rgb(0xFF, 0x00, 0x00),
+                stroke = Color.rgb(0x00, 0x00, 0xFF),
                 strokeWidth = 2.0,
             ),
             shape.style,
@@ -59,7 +59,7 @@ class PolygonTest {
     @Test fun `unstyled polygon materialises SVG defaults - fill black - stroke none - width 1`() {
         val shape = parseSvg(BARE_POLYGON_SVG).children.single() as ShapeNode
         assertEquals(
-            ShapeStyle(fill = ShapeColor.BLACK, stroke = ShapeColor.NONE, strokeWidth = 1.0),
+            ShapeStyle(fill = Color.BLACK, stroke = Color.NONE, strokeWidth = 1.0),
             shape.style,
         )
     }
@@ -91,8 +91,8 @@ class PolygonTest {
                 PolygonNode(
                     TRIANGLE,
                     ShapeStyle(
-                        fill = ShapeColor.rgb(0xFF, 0x00, 0x00),
-                        stroke = ShapeColor.rgb(0x00, 0x00, 0xFF),
+                        fill = Color.rgb(0xFF, 0x00, 0x00),
+                        stroke = Color.rgb(0x00, 0x00, 0xFF),
                         strokeWidth = 2.0,
                     ),
                 )

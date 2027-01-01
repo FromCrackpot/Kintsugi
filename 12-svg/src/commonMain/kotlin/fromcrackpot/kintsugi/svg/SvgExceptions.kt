@@ -16,7 +16,7 @@ internal fun at(location: String?): String = location?.let { " at $it" }.orEmpty
 /**
  * The rejection of an SVG element outside the `/v1` vocabulary.
  *
- * - Thrown for a child outside `<rect>`, `<circle>`, `<line>`, `<polygon>`, `<polyline>`, `<g>`, `<use>`.
+ * - Thrown for a child outside `<rect>`, `<circle>`, `<line>`, `<polygon>`, `<polyline>`, `<text>`, `<g>`, `<use>`.
  * - Thrown for a document whose root element is not `<svg>`.
  *
  * @param location The element's position in the document, or `null` when the reader has none.
@@ -123,9 +123,11 @@ public class MalformedCircleException(
 ) : SvgFormatException("Malformed <circle>: $reason" + at(location))
 
 /**
- * The rejection of a round-point `<circle>` (`k:type="round-point"`) with no usable marker size.
+ * The rejection of a round point's `<circle k:type="round-point">`, or of a sized point's carrier
+ * `<g k:type="round-point">`, that encodes no valid round point.
  *
- * - Thrown for a missing or non-positive `r`, which on a round point is the marker's radius.
+ * - The `<circle>` needs a positive `r`, which on a round point is the marker's radius.
+ * - The carrier needs exactly one such `<circle>`. Only the disc `<circle>` may accompany it.
  *
  * @param reason The failed condition, quoted in the message.
  * @param location The element's position in the document, or `null` when the reader has none.
@@ -133,7 +135,23 @@ public class MalformedCircleException(
 public class MalformedRoundPointException(
     reason: String,
     location: String? = null,
-) : SvgFormatException("Malformed round-point <circle>: $reason" + at(location))
+) : SvgFormatException("Malformed round point: $reason" + at(location))
+
+/**
+ * The rejection of a `<text>` that isn't one line of plain characters at one position.
+ *
+ * - Needs a `font-size`, on the element or on an ancestor. `x` and `y` take one number each.
+ * - Child elements are rejected, as are `dx`, `dy`, `rotate`, `textLength`, `lengthAdjust` and `transform`.
+ *
+ * @param reason The failed condition, quoted in the message.
+ * @param location The element's position in the document, or `null` when the reader has none.
+ * @param cause The failure behind the rejection, such as `TextNode`'s own, or `null`.
+ */
+public class MalformedTextException(
+    reason: String,
+    location: String? = null,
+    cause: Throwable? = null,
+) : SvgFormatException("Malformed <text>: $reason" + at(location), cause)
 
 /**
  * The rejection of a dipole carrier `<g k:type="dipole">` that encodes no valid dipole.

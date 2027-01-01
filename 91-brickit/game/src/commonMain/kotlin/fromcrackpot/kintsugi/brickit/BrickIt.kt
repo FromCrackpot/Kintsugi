@@ -4,13 +4,15 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.text.BasicText
-import androidx.compose.runtime.Composable
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.sp
+import androidx.navigationevent.NavigationEventInfo
+import androidx.navigationevent.compose.NavigationBackHandler
+import androidx.navigationevent.compose.rememberNavigationEventState
 import fromcrackpot.kintsugi.brickit.entities.*
 import fromcrackpot.kintsugi.brickit.generated.resources.Res
 import fromcrackpot.kintsugi.cga.d2.operations.constraints.coerceIn
@@ -38,15 +40,26 @@ import fromcrackpot.kintsugi.gameengine.entity.traits.explode
 import fromcrackpot.kintsugi.gameengine.input.FollowInputX
 import fromcrackpot.kintsugi.scenegraph.SceneBounds
 import fromcrackpot.kintsugi.scenegraph.nodes.composites.PolygonNode
-import fromcrackpot.kintsugi.scenegraph.style.ShapeColor
+import fromcrackpot.kintsugi.scenegraph.style.Color
 import fromcrackpot.kintsugi.scenegraph.style.ShapeStyle
 import kotlin.math.sign
+import androidx.compose.ui.graphics.Color as ComposeColor
 
 /* BOOT */
 
-// The arena is game geometry like any other node; its bbox doubles as the scene bounds.
-internal val ARENA = Polygon.Rectangle(FlatPoint(-400.0, -300.0), FlatPoint(400.0, 300.0))
-private val ARENA_STYLE = ShapeStyle.POLYGON.copy(fill = ShapeColor.BLACK, stroke = ShapeColor.NONE)
+// The scene is the arena under a strip holding the score; the levels are drawn in the scene's frame.
+internal const val STRIP_HEIGHT = 40.0
+private val SCENE = SceneBounds(minX = -400.0, minY = -300.0, width = 800.0, height = 600.0)
+internal val ARENA = Polygon.Rectangle(FlatPoint(-400.0, -300.0), FlatPoint(400.0, 300.0 - STRIP_HEIGHT))
+private val ARENA_STYLE = ShapeStyle.POLYGON.copy(fill = Color.BLACK, stroke = Color.NONE)
+
+internal val LEVELS = listOf("files/level-01.svg", "files/level-02.svg", "files/level-03.svg")
+
+// Outlives the worlds: what a restart() carries over.
+class Progress(var atMenu: Boolean = false) {
+    var level = 0
+    var score = 0
+}
 
 // The ball-charged asset is loaded for its style only (the charged look).
 class BrickItAssets(
@@ -73,46 +86,83 @@ fun App(
     alignment: Alignment = Alignment.Center,
     onFirstFrame: () -> Unit = {},
     onFailure: (Throwable) -> Unit = {},
-) = Game(
-    modifier = Modifier.fillMaxSize().background(Color(0xFF2E3440)),
-    alignment = alignment,
-    preferredFrameRate = 90.0,
-    onFirstFrame = onFirstFrame,
-    onFailure = onFailure,
-    pauseOverlay = {
-        Spacer(Modifier.matchParentSize().background(Color.Black.copy(alpha = 0.6f)))
-        BasicText("Touch to resume", Modifier.align(Alignment.Center), TextStyle(color = Color.White, fontSize = 32.sp))
-    },
+    onQuit: (() -> Unit)? = null,
 ) {
-    AssetScope(Res::readBytes).run {
-        BrickIt(
-            BrickItAssets(
-                wall = loadAll<PolygonNode>("files/level-02.svg"),
-                paddle = load<PolygonNode>("files/paddle.svg"),
-                ball = load<PolygonNode>("files/ball.svg"),
-                ballCharged = load<PolygonNode>("files/ball-charged.svg").style,
-                sounds = BrickItSounds(
-                    paddle = loadSound("files/sounds/paddle.bfxr"),
-                    ballCharge = loadSound("files/sounds/ball-charge.bfxr"),
-                    wall = loadSound("files/sounds/wall.bfxr"),
-                    ballDischarge = loadSound("files/sounds/ball-discharge.bfxr"),
-                    brickSteel = loadSound("files/sounds/brick-steel.bfxr"),
-                    brickNormalShatter = loadSound("files/sounds/brick-normal-shatter.bfxr"),
-                    brickSteelShatter = loadSound("files/sounds/brick-steel-shatter.bfxr"),
-                    levelCompleted = loadSound("files/sounds/level-completed.bfxr"),
+    val progress = remember { Progress(atMenu = true) }
+    var muted by remember { mutableStateOf(false) }
+    Game(
+        modifier = Modifier.fillMaxSize().background(ComposeColor(0xFF2E3440)),
+        alignment = alignment,
+        preferredFrameRate = 90.0,
+        muted = muted,
+        onFirstFrame = onFirstFrame,
+        onFailure = onFailure,
+        overlay = { world ->
+            // Read out here: the world stays the same instance, so a screen given it would be skipped.
+            val game = world.value
+            val atMenu = game.atMenu
+            val leaveAsked = game.leaveAsked
+            val win = game.win
+            NavigationBackHandler(rememberNavigationEventState(NavigationEventInfo.None), isBackEnabled = !atMenu) {
+                game.back()
+            }
+            val screenUp = atMenu || leaveAsked || win != null
+            Score(game.score)
+            MenuButton(enabled = !screenUp, onClick = { game.back() })
+            if (screenUp) Shade(fadeIn = !atMenu) {
+                when {
+                    atMenu -> MenuScreen(onStart = { game.start() }, onQuit)
+                    leaveAsked -> LeaveScreen(onStay = { game.back() }, onLeave = { game.leave() })
+                    win != null -> WinScreen(win, onNextLevel = { game.nextLevel() })
+                }
+            }
+            // Drawn over the shade, so it works on every screen.
+            SoundButton(muted, onClick = { muted = !muted })
+        },
+        pauseOverlay = {
+            if (!progress.atMenu) {
+                Spacer(Modifier.matchParentSize().background(SHADOW))
+                BasicText("Touch to resume", Modifier.align(Alignment.Center), TextStyle(color = ComposeColor.White, fontSize = 32.sp))
+            }
+        },
+    ) {
+        AssetScope(Res::readBytes).run {
+            BrickIt(
+                BrickItAssets(
+                    wall = loadAll<PolygonNode>(LEVELS[progress.level]),
+                    paddle = load<PolygonNode>("files/paddle.svg"),
+                    ball = load<PolygonNode>("files/ball.svg"),
+                    ballCharged = load<PolygonNode>("files/ball-charged.svg").style,
+                    sounds = BrickItSounds(
+                        paddle = loadSound("files/sounds/paddle.bfxr"),
+                        ballCharge = loadSound("files/sounds/ball-charge.bfxr"),
+                        wall = loadSound("files/sounds/wall.bfxr"),
+                        ballDischarge = loadSound("files/sounds/ball-discharge.bfxr"),
+                        brickSteel = loadSound("files/sounds/brick-steel.bfxr"),
+                        brickNormalShatter = loadSound("files/sounds/brick-normal-shatter.bfxr"),
+                        brickSteelShatter = loadSound("files/sounds/brick-steel-shatter.bfxr"),
+                        levelCompleted = loadSound("files/sounds/level-completed.bfxr"),
+                    ),
                 ),
+                progress,
             )
-        )
+        }
     }
 }
 
 /* WORLD */
 
-class BrickIt(assets: BrickItAssets) : World(SceneBounds(ARENA)) {
+// After the gold breaks, seconds: the last piece of a burst is gone at about 0.56.
+internal const val WIN_DELAY = 0.6
+
+data class Win(val score: Int, val gained: Int)
+
+class BrickIt(assets: BrickItAssets, private val progress: Progress) : World(SCENE) {
 
     // Staging order is draw order
     internal val arena by staged(PolygonNode(ARENA, ARENA_STYLE))
     internal var bricks by staged(GroupEntity(assets.wall.map(::Brick)))
+    internal var gains by staged(Gains())
     internal var paddle by staged(Paddle(assets.paddle) * T(0.0, PADDLE_Y))
     internal var ball by staged(Ball(assets.ball, assets.ballCharged) coerceOn paddle)
 
@@ -121,8 +171,64 @@ class BrickIt(assets: BrickItAssets) : World(SceneBounds(ARENA)) {
     private val ballPaddleExtent = ball.edges[TOP].radius + paddle.edges[TOP].radius
     private val sounds = assets.sounds
 
+    private val scoreBefore = progress.score
+    private var completed = false
+    private var sinceCompleted = 0.0
+    private var movingOn = false
+    private var leaving = false
+
+    val atMenu: Boolean get() = progress.atMenu
+    val score: Int get() = progress.score
+
+    var leaveAsked = false
+        private set
+
+    // The completed level's result, once its bricks have burst.
+    val win: Win?
+        get() = if (completed && sinceCompleted >= WIN_DELAY) Win(progress.score, progress.score - scoreBefore) else null
+
+    fun start() {
+        progress.atMenu = false
+    }
+
+    // The first back asks whether to leave, the next one stays.
+    fun back() {
+        leaveAsked = !leaveAsked
+    }
+
+    fun leave() {
+        leaving = true
+    }
+
+    fun nextLevel() {
+        movingOn = true
+    }
+
     context(step: Step)
     override fun update() {
+        if (leaving) {
+            progress.atMenu = true
+            progress.level = 0
+            progress.score = 0
+            restart()
+        }
+
+        // At the menu, or asked whether to leave, the world holds still
+        if (atMenu || leaveAsked) {
+            paddleControl.dx(paddle.x) // dropped: a finger moved meanwhile must not jump the paddle
+            return
+        }
+
+        // A completed level holds still until the player moves on
+        if (completed) {
+            sinceCompleted += step.dt
+            if (movingOn) {
+                progress.level = (progress.level + 1) % LEVELS.size
+                restart()
+            }
+            return
+        }
+
         // Move the paddle relatively to inputX
         paddle *= T(paddleControl.dx(paddle.x), 0.0)
 
@@ -172,11 +278,15 @@ class BrickIt(assets: BrickItAssets) : World(SceneBounds(ARENA)) {
 
         // Check ball/brick collisions, deepest penetration first.
         val contacts = bricks.children.mapNotNull { brick -> (ball onCollide brick)?.let { brick to it.depth } }
-        for ((brick, _) in contacts.sortedByDescending { it.second }) {
+        for ([brick, _] in contacts.sortedByDescending { it.second }) {
             (ball onCollide brick) { p ->
                 if (brick.gold) {
+                    award(brick)
                     sounds.levelCompleted.play()
-                    restart()
+                    bricks.children.forEach { it.explode() }
+                    bricks = GroupEntity(emptyList())
+                    completed = true
+                    return@invoke
                 }
                 val hit = ball.velocity dot p.normal < 0.0
                 // charged ball:
@@ -185,10 +295,12 @@ class BrickIt(assets: BrickItAssets) : World(SceneBounds(ARENA)) {
                 if (!ball.charged || brick.steel) ball *= bounce(p)
                 if (!brick.steel || ball.charged) {
                     bricks -= brick
+                    award(brick)
                     brick.explode()
                     (if (brick.steel) sounds.brickSteelShatter else sounds.brickNormalShatter).play()
                 } else if (hit) sounds.brickSteel.play()
             }
+            if (completed) return
         }
 
         // Arena boundary last: it always wins the step; the floor discharge a loose ball
@@ -201,5 +313,10 @@ class BrickIt(assets: BrickItAssets) : World(SceneBounds(ARENA)) {
                 ball = ball.withCharge(0)
             }
         }
+    }
+
+    private fun award(brick: Brick) {
+        progress.score += brick.points
+        gains = Gains(gains.children + Gain(brick.points, brick.centroid))
     }
 }

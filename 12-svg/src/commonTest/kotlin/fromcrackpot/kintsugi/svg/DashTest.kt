@@ -22,7 +22,7 @@ import fromcrackpot.kintsugi.scenegraph.nodes.primitives.FlatPointNode
 import fromcrackpot.kintsugi.scenegraph.nodes.primitives.LineNode
 import fromcrackpot.kintsugi.scenegraph.nodes.primitives.RoundPointNode
 import fromcrackpot.kintsugi.scenegraph.style.ImaginaryChrome
-import fromcrackpot.kintsugi.scenegraph.style.ShapeColor
+import fromcrackpot.kintsugi.scenegraph.style.Color
 import fromcrackpot.kintsugi.scenegraph.style.ShapeDash
 import fromcrackpot.kintsugi.scenegraph.style.ShapeStyle
 import kotlin.test.Test
@@ -144,7 +144,7 @@ class DashTest {
     }
 
     @Test fun `imaginary round point writes a ring with the default dash as chrome`() {
-        val out = serializeSvg(scene(RoundPointNode(imaginaryPoint, ShapeStyle.POINT.copy(fill = ShapeColor.rgb(0xff, 0, 0)))))
+        val out = serializeSvg(scene(RoundPointNode(imaginaryPoint, ShapeStyle.POINT.copy(fill = Color.rgb(0xff, 0, 0)))))
         assertTrue(
             out.contains(
                 """<circle k:type="round-point" cx="60" cy="45" r="4" k:aw="60.5" fill="#ff0000" fill-opacity="0" """ +
@@ -178,7 +178,7 @@ class DashTest {
 
     @Test fun `k chrome listed attributes are dropped on parse and the cascade applies`() {
         val circle = parseSvg(CHROME_DROPPED_SVG).leaves().single()
-        assertEquals(ShapeColor.rgb(0, 0xff, 0), circle.style.stroke)
+        assertEquals(Color.rgb(0, 0xff, 0), circle.style.stroke)
         assertEquals(3.0, circle.style.strokeWidth, "an unlisted attribute still reads")
         assertNull(circle.style.dash)
     }

@@ -1,6 +1,3 @@
-@file:OptIn(ExperimentalWasmDsl::class)
-
-import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
@@ -26,6 +23,8 @@ val notices = tasks.register<Sync>("notices") {
 
 // the jvm.tasks base type: KGP's sources jars are not bundling.Jar
 tasks.withType<org.gradle.jvm.tasks.Jar>().configureEach { from(notices) }
+// KGP packs a native klib with a plain Zip
+tasks.withType<Zip>().matching { it.name.startsWith("ios") && it.name.endsWith("Klib") }.configureEach { from(notices) }
 
 publishing {
     publications.withType<MavenPublication>().configureEach {
@@ -60,11 +59,8 @@ kotlin {
     wasmJs {
         browser()
     }
-    // -Pios: a compile-only check until the tests run on a simulator. Publishing refuses it (root build).
-    if (providers.gradleProperty("ios").isPresent) {
-        iosArm64()
-        iosSimulatorArm64()
-    }
+    iosArm64()
+    iosSimulatorArm64()
 
     sourceSets {
         androidMain { resources.srcDir(notices) }

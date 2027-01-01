@@ -6,7 +6,7 @@ import fromcrackpot.kintsugi.cga.d2.transforms.T
 import fromcrackpot.kintsugi.scenegraph.SceneBounds
 import fromcrackpot.kintsugi.scenegraph.nodes.composites.PolygonNode
 import fromcrackpot.kintsugi.scenegraph.nodes.primitives.FlatPointNode
-import fromcrackpot.kintsugi.scenegraph.style.ShapeColor
+import fromcrackpot.kintsugi.scenegraph.style.Color
 import fromcrackpot.kintsugi.scenegraph.style.ShapeStyle
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -88,7 +88,7 @@ class GroupNodeTest {
     fun `groups are unequal when a leaf differs only in style`() {
         val quad = Polygon.Rectangle(FlatPoint(0.0, 0.0), FlatPoint(2.0, 1.0))
         val a = GroupNode(children = listOf(PolygonNode(quad)))
-        val b = GroupNode(children = listOf(PolygonNode(quad, ShapeStyle.POLYGON.copy(fill = ShapeColor.GREEN))))
+        val b = GroupNode(children = listOf(PolygonNode(quad, ShapeStyle.POLYGON.copy(fill = Color.GREEN))))
         assertNotEquals(a, b)
     }
 
@@ -156,9 +156,9 @@ class GroupNodeTest {
     fun `backdrop fills with the given color and no stroke - black by default`() {
         val b = SceneBounds(0.0, 0.0, 100.0, 100.0)
         val defaulted = backdrop(b).single<PolygonNode>()
-        assertEquals(ShapeStyle.POLYGON.copy(fill = ShapeColor.BLACK, stroke = ShapeColor.NONE), defaulted.style)
-        val tinted = backdrop(b, ShapeColor.GREEN).single<PolygonNode>()
-        assertEquals(ShapeColor.GREEN, tinted.style.fill)
+        assertEquals(ShapeStyle.POLYGON.copy(fill = Color.BLACK, stroke = Color.NONE), defaulted.style)
+        val tinted = backdrop(b, Color.GREEN).single<PolygonNode>()
+        assertEquals(Color.GREEN, tinted.style.fill)
     }
 
     @Test

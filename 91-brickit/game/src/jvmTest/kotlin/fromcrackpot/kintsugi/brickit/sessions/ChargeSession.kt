@@ -12,7 +12,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-// Charge scenes on the live assets (wall at y [0, 240], columns 60 wide from x = −270), under
+// Charge scenes on the live assets (wall at y [−40, 200], columns 60 wide from x = −270), under
 // build/sessions/charge-*/; each row carries the charge and the brick count, the frames the look.
 class ChargeSession {
 

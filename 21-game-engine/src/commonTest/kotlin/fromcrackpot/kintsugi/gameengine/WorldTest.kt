@@ -21,7 +21,7 @@ import fromcrackpot.kintsugi.scenegraph.nodes.GroupNode
 import fromcrackpot.kintsugi.scenegraph.nodes.Node
 import fromcrackpot.kintsugi.scenegraph.nodes.composites.PolygonNode
 import fromcrackpot.kintsugi.scenegraph.nodes.flattenShapes
-import fromcrackpot.kintsugi.scenegraph.style.ShapeColor
+import fromcrackpot.kintsugi.scenegraph.style.Color
 import fromcrackpot.kintsugi.scenegraph.style.ShapeStyle
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -197,7 +197,7 @@ class WorldTest {
     @Test
     fun `an explosion draws the entity's split over the scene - in its style and without its tags`() {
         val world = ExplodingWorld()
-        val style = ShapeStyle.POLYGON.copy(fill = ShapeColor.YELLOW)
+        val style = ShapeStyle.POLYGON.copy(fill = Color.YELLOW)
         val crate = Crate(PolygonNode(Polygon.Rectangle(FlatPoint(10.0, 0.0), FlatPoint(30.0, 10.0)), style, setOf("crate")), 2)
         world.pending = crate
         world.step(1.0 / 120)

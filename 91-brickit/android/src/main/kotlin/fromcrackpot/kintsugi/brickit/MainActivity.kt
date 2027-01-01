@@ -28,7 +28,7 @@ class MainActivity : ComponentActivity() {
         }
         setContent {
             Box(Modifier.fillMaxSize().background(Color.Black).windowInsetsPadding(WindowInsets.safeDrawing)) {
-                App(AbsoluteAlignment.CenterLeft)
+                App(AbsoluteAlignment.CenterLeft, onQuit = ::finish)
             }
         }
     }

@@ -3,7 +3,7 @@ package fromcrackpot.kintsugi.compose.drawing.primitives
 import fromcrackpot.kintsugi.compose.tracing.canvasToTrace
 import fromcrackpot.kintsugi.cga.d2.shapes.primitives.Circle
 import fromcrackpot.kintsugi.scenegraph.nodes.primitives.CircleNode
-import fromcrackpot.kintsugi.scenegraph.style.ShapeColor
+import fromcrackpot.kintsugi.scenegraph.style.Color
 import fromcrackpot.kintsugi.scenegraph.style.ShapeDash
 import fromcrackpot.kintsugi.scenegraph.style.ShapeStyle
 import kotlin.test.Test
@@ -22,7 +22,7 @@ class CircleDrawTest {
     fun `fill-only circle emits fill plus transparent stroke draw calls`() {
         val shape = CircleNode(
             Circle(0.0, 0.0, 40.0),
-            ShapeStyle(fill = ShapeColor.rgb(0, 0, 0xff)),
+            ShapeStyle(fill = Color.rgb(0, 0, 0xff)),
         )
         val expected = """
             circle  c=(100, 100) r=40  fill=#0000ff
@@ -35,7 +35,7 @@ class CircleDrawTest {
     fun `stroke-only circle emits transparent fill plus stroke draw calls`() {
         val shape = CircleNode(
             Circle(0.0, 0.0, 50.0),
-            ShapeStyle(stroke = ShapeColor.rgb(0xff, 0xff, 0), strokeWidth = 3.0),
+            ShapeStyle(stroke = Color.rgb(0xff, 0xff, 0), strokeWidth = 3.0),
         )
         val expected = """
             circle  c=(100, 100) r=50  fill=#00000000
@@ -51,8 +51,8 @@ class CircleDrawTest {
         val shape = CircleNode(
             Circle(0.0, 0.0, 60.0),
             ShapeStyle(
-                fill = ShapeColor.rgb(0xaa, 0xbb, 0xcc),
-                stroke = ShapeColor.rgb(0x11, 0x22, 0x33),
+                fill = Color.rgb(0xaa, 0xbb, 0xcc),
+                stroke = Color.rgb(0x11, 0x22, 0x33),
                 strokeWidth = 4.0,
             ),
         )
@@ -68,7 +68,7 @@ class CircleDrawTest {
         // CGA (30, −20) → canvas (130, 120). Y is flipped.
         val shape = CircleNode(
             Circle(30.0, -20.0, 10.0),
-            ShapeStyle(fill = ShapeColor.rgb(0xff, 0, 0)),
+            ShapeStyle(fill = Color.rgb(0xff, 0, 0)),
         )
         val expected = """
             circle  c=(130, 120) r=10  fill=#ff0000
@@ -99,7 +99,7 @@ class CircleDrawTest {
         // Friendly center/radius ctor can't produce this directly. Fill stays the style's own.
         val shape = CircleNode(
             Circle(cx = 0.0, cy = 0.0, cz = -2.0, cw = -1.0),
-            ShapeStyle.CIRCLE.copy(fill = ShapeColor.rgb(0xff, 0, 0)),
+            ShapeStyle.CIRCLE.copy(fill = Color.rgb(0xff, 0, 0)),
         )
         val expected = """
             circle  c=(50, 50) r=2  fill=#ff0000
@@ -136,7 +136,7 @@ class CircleDrawTest {
         // Circle(0, 0, −2, +1) ⇒ radius² = 0 + 0 − 2·(−2)·1 = 4, real; cw = +1, inside-out.
         val shape = CircleNode(
             Circle(cx = 0.0, cy = 0.0, cz = -2.0, cw = 1.0),
-            ShapeStyle(fill = ShapeColor.rgb(0xff, 0, 0)),
+            ShapeStyle(fill = Color.rgb(0xff, 0, 0)),
         )
         assertEquals("", canvasToTrace(listOf(shape), 100f, 100f))
     }

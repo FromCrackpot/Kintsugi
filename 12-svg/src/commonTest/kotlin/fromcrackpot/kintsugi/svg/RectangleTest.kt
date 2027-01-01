@@ -9,7 +9,7 @@ import fromcrackpot.kintsugi.scenegraph.nodes.*
 import fromcrackpot.kintsugi.scenegraph.nodes.GroupNode
 import fromcrackpot.kintsugi.scenegraph.nodes.composites.*
 import fromcrackpot.kintsugi.scenegraph.nodes.primitives.*
-import fromcrackpot.kintsugi.scenegraph.style.ShapeColor
+import fromcrackpot.kintsugi.scenegraph.style.Color
 import fromcrackpot.kintsugi.scenegraph.style.ShapeStyle
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -75,8 +75,8 @@ class RectangleTest {
         val shape = parseSvg(ONE_RECTANGLE_SVG).children.single() as ShapeNode
         assertEquals(
             ShapeStyle(
-                fill = ShapeColor.rgb(0xFF, 0x00, 0x00),
-                stroke = ShapeColor.rgb(0x00, 0x00, 0xFF),
+                fill = Color.rgb(0xFF, 0x00, 0x00),
+                stroke = Color.rgb(0x00, 0x00, 0xFF),
                 strokeWidth = 2.0,
             ),
             shape.style,
@@ -86,7 +86,7 @@ class RectangleTest {
     @Test fun `unstyled rect materialises SVG defaults - fill black - stroke none - width 1`() {
         val shape = parseSvg(BARE_RECT_SVG).children.single() as ShapeNode
         assertEquals(
-            ShapeStyle(fill = ShapeColor.BLACK, stroke = ShapeColor.NONE, strokeWidth = 1.0),
+            ShapeStyle(fill = Color.BLACK, stroke = Color.NONE, strokeWidth = 1.0),
             shape.style,
         )
     }
@@ -94,7 +94,7 @@ class RectangleTest {
     @Test fun `group fill cascades into a bare child rect`() {
         val nested = parseSvg(GROUP_FILL_CASCADE_RECT_SVG).children.single() as GroupNode
         val shape = nested.children.single() as ShapeNode
-        assertEquals(ShapeColor.rgb(0x00, 0xFF, 0x00), shape.style.fill)
+        assertEquals(Color.rgb(0x00, 0xFF, 0x00), shape.style.fill)
     }
 
     /* MALFORMED */
@@ -142,9 +142,9 @@ class RectangleTest {
         val first = root.children[0] as ShapeNode
         val second = root.children[1] as ShapeNode
         assertEquals(Polygon.Rectangle(FlatPoint(-50.0, -50.0), FlatPoint(50.0, 50.0)), first.shape)
-        assertEquals(ShapeColor.BLACK, first.style.fill)
+        assertEquals(Color.BLACK, first.style.fill)
         assertEquals(Polygon.Rectangle(FlatPoint(-50.0, -50.0), FlatPoint(50.0, 50.0)), second.shape)
-        assertEquals(ShapeColor.rgb(0xFF, 0x00, 0x00), second.style.fill)
+        assertEquals(Color.rgb(0xFF, 0x00, 0x00), second.style.fill)
     }
 
     /* SERIALIZE */
@@ -156,8 +156,8 @@ class RectangleTest {
                 PolygonNode(
                     Polygon.Rectangle(FlatPoint(-30.0, 0.0), FlatPoint(10.0, 20.0)),
                     ShapeStyle(
-                        fill = ShapeColor.rgb(0xFF, 0x00, 0x00),
-                        stroke = ShapeColor.rgb(0x00, 0x00, 0xFF),
+                        fill = Color.rgb(0xFF, 0x00, 0x00),
+                        stroke = Color.rgb(0x00, 0x00, 0xFF),
                         strokeWidth = 2.0,
                     ),
                 ),
@@ -188,7 +188,7 @@ class RectangleTest {
             children = listOf(
                 PolygonNode(
                     Polygon.Rectangle(FlatPoint(-50.0, -50.0), FlatPoint(50.0, 50.0)),
-                    ShapeStyle(fill = ShapeColor.rgb(0x20, 0x20, 0x20), strokeWidth = 1.0),
+                    ShapeStyle(fill = Color.rgb(0x20, 0x20, 0x20), strokeWidth = 1.0),
                 ),
             ),
         )

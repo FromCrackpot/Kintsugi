@@ -1,12 +1,24 @@
 package fromcrackpot.kintsugi.cga.d2.operations.products
 
 import fromcrackpot.kintsugi.cga.assertNear
+import fromcrackpot.kintsugi.cga.circle
+import fromcrackpot.kintsugi.cga.d2.operations.queries.measures.angleTo
 import fromcrackpot.kintsugi.cga.d2.shapes.primitives.Circle
 import fromcrackpot.kintsugi.cga.d2.shapes.primitives.FlatPoint
 import fromcrackpot.kintsugi.cga.d2.shapes.primitives.Line
 import fromcrackpot.kintsugi.cga.d2.shapes.primitives.RoundPoint
+import fromcrackpot.kintsugi.cga.d2.shapes.primitives.unaryMinus
+import fromcrackpot.kintsugi.cga.flatPoint
+import fromcrackpot.kintsugi.cga.imaginaryCircle
+import fromcrackpot.kintsugi.cga.line
 import fromcrackpot.kintsugi.cga.nonNullRoundPoint
+import fromcrackpot.kintsugi.cga.REACH
+import fromcrackpot.kintsugi.cga.roundPoint
 import fromcrackpot.kintsugi.cga.sweep
+import kotlin.math.PI
+import kotlin.math.cos
+import kotlin.math.sin
+import kotlin.math.sqrt
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -214,6 +226,117 @@ class DotTest {
     }
 
     /*
+    FlatPoint <dot> RoundPoint
+    */
+
+    @Test
+    fun `flat point and plain round point dot to minus half d-squared in both orders`() {
+        assertEquals(-12.5, FlatPoint(0.0, 0.0) dot RoundPoint(3.0, 4.0))
+        assertEquals(-12.5, RoundPoint(3.0, 4.0) dot FlatPoint(0.0, 0.0))
+    }
+
+    @Test
+    fun `mixed point dot agrees with the flat form on plain points`() = sweep {
+        val flatPoint = flatPoint()
+        val point = roundPoint()
+        assertNear(flatPoint dot point.toFlat, flatPoint dot point, "$flatPoint dot $point")
+        assertNear(flatPoint dot point, point dot flatPoint, "$point dot $flatPoint")
+    }
+
+    /*
+    Line <dot> Line
+    */
+
+    @Test
+    fun `perpendicular lines dot to zero`() {
+        assertEquals(0.0, Line(0.0, 1.0, 0.0) dot Line(1.0, 0.0, 0.0))
+    }
+
+    @Test
+    fun `a line dots to minus one with itself and to one with its reverse`() {
+        val line = Line(0.0, 1.0, -3.0)
+        assertEquals(-1.0, line dot line)
+        assertEquals(1.0, line dot -line)
+    }
+
+    @Test
+    fun `line dot line is minus the cosine of the angle between them`() = sweep {
+        val a = line()
+        val b = line()
+        assertNear(-cos((a angleTo b).radians), a dot b, "$a dot $b")
+        assertNear(a dot b, b dot a, "$b dot $a")
+    }
+
+    /*
+    Line <dot> Circle
+    */
+
+    @Test
+    fun `line through the circle's center dots to zero`() {
+        assertEquals(0.0, Line(1.0, 0.0, 0.0) dot Circle(centerX = 0.0, centerY = 0.0, radius = 1.0))
+    }
+
+    @Test
+    fun `line dot classic circle is minus the signed distance from the center`() {
+        // y = 2 with its normal along +y: the center (0, 0) sits at signed distance −2.
+        assertEquals(2.0, Line(0.0, 1.0, -2.0) dot Circle(centerX = 0.0, centerY = 0.0, radius = 1.0))
+    }
+
+    @Test
+    fun `line dot circle reads the circle's center against the line in both orders`() = sweep {
+        val line = line()
+        val circle = if (nextBoolean()) circle() else imaginaryCircle()
+        assertNear(-(circle.center.toFlat dot line), line dot circle, "$line dot $circle")
+        assertNear(line dot circle, circle dot line, "$circle dot $line")
+        assertNear(-(line dot circle), line dot -circle, "$line dot inside-out $circle")
+    }
+
+    /*
+    Dipole <dot> Dipole
+    */
+
+    @Test
+    fun `self-dot of a dipole equals minus radius squared`() {
+        val d = RoundPoint(0.0, 0.0) join RoundPoint(2.0, 0.0)
+        assertEquals(-1.0, d dot d)
+        assertEquals(1.0, d dot -d)
+    }
+
+    @Test
+    fun `two collinear dipoles dot through their endpoint distances`() {
+        // ¼·(|a−e|²·|b−f|² − |a−f|²·|b−e|²) / (|a−b|·|e−f|) = ¼·(9·4 − 16·1) / (2·1)
+        val d = RoundPoint(0.0, 0.0) join RoundPoint(2.0, 0.0)
+        val e = RoundPoint(3.0, 0.0) join RoundPoint(4.0, 0.0)
+        assertEquals(2.5, d dot e)
+    }
+
+    @Test
+    fun `dipole dot dipole reads the endpoint distances`() = sweep {
+        val a = roundPoint()
+        val b = roundPoint()
+        val e = roundPoint()
+        val f = roundPoint()
+        val expected = 0.25 * (sq(a, e) * sq(b, f) - sq(a, f) * sq(b, e)) / sqrt(sq(a, b) * sq(e, f))
+        assertNear(expected, (a join b) dot (e join f), "${a join b} dot ${e join f}")
+        assertNear((a join b) dot (e join f), (e join f) dot (a join b), "${e join f} dot ${a join b}")
+    }
+
+    @Test
+    fun `dipoles whose endpoints a circle through the first swaps dot to zero`() = sweep {
+        val center = flatPoint()
+        val radius = nextDouble(REACH / 20, REACH / 2)
+        fun at(distance: Double, turn: Double) =
+            RoundPoint(center.px + distance * cos(turn), center.py + distance * sin(turn))
+        val a = at(radius, nextDouble(0.1, 0.9) * PI)
+        val b = at(radius, nextDouble(1.1, 1.9) * PI)
+        val turn = nextDouble(0.0, 2 * PI)
+        val t = radius * nextDouble(0.5, 0.8)
+        val e = at(t, turn)
+        val f = at(radius * radius / t, turn)
+        assertNear(0.0, (a join b) dot (e join f), "${a join b} dot ${e join f}")
+    }
+
+    /*
     Circle <dot> Circle
     */
 
@@ -260,3 +383,5 @@ class DotTest {
 }
 
 private fun dual(a: RoundPoint): Circle = Circle(cx = a.ax, cy = a.ay, cz = -a.aw, cw = -a.az)
+
+private fun sq(p: RoundPoint, q: RoundPoint): Double = (p.ax - q.ax) * (p.ax - q.ax) + (p.ay - q.ay) * (p.ay - q.ay)

@@ -9,7 +9,7 @@ import kotlin.jvm.JvmInline
  * - Equality compares raw bits, so transparent colors with different bits differ. [NONE] is "no paint".
  */
 @JvmInline
-public value class ShapeColor(
+public value class Color(
     /** The packed bits: alpha, red, green and blue, one byte each, alpha highest. */
     public val argb: ULong,
 ) {
@@ -38,7 +38,7 @@ public value class ShapeColor(
          * @param a The alpha channel, `0..255`, `0xFF` (opaque) by default.
          * @return The packed color.
          */
-        public fun rgb(r: Int, g: Int, b: Int, a: Int = 0xFF): ShapeColor = ShapeColor(
+        public fun rgb(r: Int, g: Int, b: Int, a: Int = 0xFF): Color = Color(
             ((a.toULong() and 0xFFu) shl 24) or
                 ((r.toULong() and 0xFFu) shl 16) or
                 ((g.toULong() and 0xFFu) shl 8) or
@@ -46,18 +46,18 @@ public value class ShapeColor(
         )
 
         /** The canonical "no paint": fully transparent black, all bits zero. */
-        public val NONE: ShapeColor = rgb(0, 0, 0, 0)
+        public val NONE: Color = rgb(0, 0, 0, 0)
 
         /** Opaque black. */
-        public val BLACK: ShapeColor = rgb(0, 0, 0)
+        public val BLACK: Color = rgb(0, 0, 0)
 
         /** Opaque white. */
-        public val WHITE: ShapeColor = rgb(255, 255, 255)
+        public val WHITE: Color = rgb(255, 255, 255)
 
         /** Opaque pure green. */
-        public val GREEN: ShapeColor = rgb(0, 255, 0)
+        public val GREEN: Color = rgb(0, 255, 0)
 
         /** Opaque pure yellow. */
-        public val YELLOW: ShapeColor = rgb(255, 255, 0)
+        public val YELLOW: Color = rgb(255, 255, 0)
     }
 }

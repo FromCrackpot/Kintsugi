@@ -1,12 +1,12 @@
 # Module scene-graph
 
-The renderer-neutral scene graph: a tree of `GroupNode` sub-trees and shape-node leaves. Each
-leaf *is* its CGA shape: it subclasses the shape and carries the concrete `ShapeStyle` it renders
-with. The module also holds the `SceneBounds` viewport rectangle and the shared paint vocabulary
-(`ShapeColor`, `ShapeStrokeCap`, `ShapeDash`, `DipoleChrome`, `ImaginaryChrome`) that every
-renderer reads identically.
+The renderer-neutral scene graph: a tree of `GroupNode` sub-trees, shape-node leaves and `TextNode`
+labels. Each shape leaf *is* its CGA shape: it subclasses the shape and carries the concrete
+`ShapeStyle` it renders with. The module also holds the `SceneBounds` viewport rectangle and the
+shared paint vocabulary (`Color`, `ShapeStrokeCap`, `ShapeDash`, `TextAlign`, `DipoleChrome`,
+`ImaginaryChrome`, `RoundPointChrome`) that every renderer reads identically.
 
-A leaf is an immutable value, decoration included. `node * versor` returns a new node through the
+A shape leaf is an immutable value, decoration included. `node * versor` returns a new node through the
 leaf's geometry `copy` override, and `restyled`/`retagged` return one through its decoration
 `copy` override. Equality is structural and exact-class throughout:
 
@@ -22,9 +22,10 @@ origin-centered circle renderers clip infinite lines against.
 
 # Package fromcrackpot.kintsugi.scenegraph.nodes
 
-The tree: the sealed `Node`, with its two kinds.
+The tree: the sealed `Node`, with its three kinds.
 
 - `ShapeNode`: a styled, tagged leaf that subclasses its CGA shape.
+- `TextNode`: one line of plain, upright text placed by a point. It is not a CGA shape.
 - `GroupNode`: an ordered sub-tree with optional bounds.
 
 A leaf reads and operates as its shape, and geometric operations accept it as-is. The
@@ -46,7 +47,7 @@ dispatch splits on the families and nests a `when` over each.
 | Pairing | Result |
 |---------|--------|
 | `node * Versor` | the leaf with its geometry moved. Each leaf class comes back as itself, style and tags untouched; the `ShapeNode`-typed dispatch widens the static type only |
-| `GroupNode * Versor` | the group with every leaf in the sub-tree moved. Structure, order, styles and bounds are preserved, and a group subclass comes back as its own class through its `copy` hook |
+| `GroupNode * Versor` | the group with every leaf in the sub-tree moved. A text moves with its point and stays upright. Structure, order, styles and bounds are preserved, and a group subclass comes back as its own class through its `copy` hook |
 
 # Package fromcrackpot.kintsugi.scenegraph.nodes.primitives
 
@@ -68,13 +69,16 @@ override, style and tags untouched.
 The paint vocabulary:
 
 - `ShapeStyle`, the concrete style every shape renders with, with its per-shape default constants
-  and `defaultFor`. It has no cascade: "no paint" is `ShapeColor.NONE`, and "no thickness" is
+  and `defaultFor`. It has no cascade: "no paint" is `Color.NONE`, and "no thickness" is
   zero. The dash is its one nullable field, because an unset dash takes a shape-dependent default.
-- `ShapeColor`, the packed-ARGB color carrier.
+- `Color`, the packed-ARGB color carrier.
 - `ShapeStrokeCap`, the open-stroke line cap.
+- `TextAlign`, the part of a text that sits on its point.
 - `ShapeDash`, the stroke dash pattern, in model units. `ShapeDash.SOLID` is an explicit solid.
 - `DipoleChrome`, the shared convention for a dipole's connector line.
 - `ImaginaryChrome`, the shared convention for imaginary shapes: dashed strokes and ring markers.
+- `RoundPointChrome`, the shared convention for a sized round point: a translucent disc of its radius
+  under its marker.
 
 ## Dash resolution
 

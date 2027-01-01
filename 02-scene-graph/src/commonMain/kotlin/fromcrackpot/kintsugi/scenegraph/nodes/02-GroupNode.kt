@@ -5,9 +5,10 @@ import fromcrackpot.kintsugi.cga.d2.exceptions.DegeneratePolylineException
 import fromcrackpot.kintsugi.cga.d2.shapes.composites.Polygon
 import fromcrackpot.kintsugi.cga.d2.shapes.primitives.FlatPoint
 import fromcrackpot.kintsugi.cga.d2.transforms.Versor
+import fromcrackpot.kintsugi.cga.d2.transforms.primitives.times
 import fromcrackpot.kintsugi.scenegraph.SceneBounds
 import fromcrackpot.kintsugi.scenegraph.nodes.composites.PolygonNode
-import fromcrackpot.kintsugi.scenegraph.style.ShapeColor
+import fromcrackpot.kintsugi.scenegraph.style.Color
 import fromcrackpot.kintsugi.scenegraph.style.ShapeStyle
 
 /**
@@ -71,8 +72,10 @@ public open class GroupNode(
  * Returns every [ShapeNode] in the tree, depth-first in source order. The result is in paint
  * order.
  *
+ * - A [TextNode] is not a shape, so the result leaves it out.
+ *
  * @receiver The tree to traverse.
- * @return The tree's leaves, each carrying its own style and tags.
+ * @return The tree's shape leaves, each carrying its own style and tags.
  */
 public fun GroupNode.flattenShapes(): List<ShapeNode> {
     val out = mutableListOf<ShapeNode>()
@@ -80,6 +83,7 @@ public fun GroupNode.flattenShapes(): List<ShapeNode> {
     fun walk(group: GroupNode) {
         for (node in group.children) when (node) {
             is ShapeNode -> out += node
+            is TextNode -> Unit
             is GroupNode -> walk(node)
         }
     }
@@ -94,6 +98,7 @@ public fun GroupNode.flattenShapes(): List<ShapeNode> {
  * Returns this group with [versor]'s motion applied to every leaf in the sub-tree.
  *
  * - Structure, order, styles and tags are kept. [GroupNode.bounds] does not move.
+ * - A [TextNode] moves with its point. It stays upright, at the same size.
  *
  * @receiver The group to move.
  * @param G The receiver's type, preserved in the result.
@@ -110,6 +115,7 @@ public operator fun <G : GroupNode> G.times(versor: Versor): G =
             children = children.map { node ->
                 when (node) {
                     is ShapeNode -> node * versor
+                    is TextNode -> node.copy(at = node.at * versor)
                     is GroupNode -> node * versor
                 }
             },
@@ -126,7 +132,7 @@ public operator fun <G : GroupNode> G.times(versor: Versor): G =
  * @param color The fill, opaque black by default.
  * @return The one-child group.
  */
-public fun backdrop(bounds: SceneBounds, color: ShapeColor = ShapeColor.BLACK): GroupNode =
+public fun backdrop(bounds: SceneBounds, color: Color = Color.BLACK): GroupNode =
     GroupNode(
         children = listOf(
             PolygonNode(
@@ -134,21 +140,23 @@ public fun backdrop(bounds: SceneBounds, color: ShapeColor = ShapeColor.BLACK): 
                     FlatPoint(-bounds.width / 2, -bounds.height / 2),
                     FlatPoint(bounds.width / 2, bounds.height / 2),
                 ),
-                ShapeStyle.POLYGON.copy(fill = color, stroke = ShapeColor.NONE),
+                ShapeStyle.POLYGON.copy(fill = color, stroke = Color.NONE),
             ),
         ),
         bounds = bounds,
     )
 
 /**
- * Returns the tree's single leaf narrowed to its concrete node type [N]. It is the one runtime
+ * Returns the tree's single shape leaf narrowed to its concrete node type [N]. It is the one runtime
  * assertion at an asset's load site.
+ *
+ * - A [TextNode] is not a shape, so it doesn't count.
  *
  * @param N The expected concrete leaf type.
  * @receiver The single-leaf tree to narrow.
  * @return The leaf as [N].
- * @throws NoSuchElementException when the tree holds no leaf at all.
- * @throws IllegalArgumentException when the tree holds more than one leaf.
+ * @throws NoSuchElementException when the tree holds no shape at all.
+ * @throws IllegalArgumentException when the tree holds more than one shape.
  * @throws IllegalStateException when the single leaf is not an [N].
  */
 public inline fun <reified N : ShapeNode> GroupNode.single(): N {

@@ -1,5 +1,6 @@
 package fromcrackpot.kintsugi.brickit
 
+import fromcrackpot.kintsugi.brickit.entities.BALL_SPEED
 import fromcrackpot.kintsugi.cga.d2.shapes.composites.Polygon
 import fromcrackpot.kintsugi.cga.d2.shapes.primitives.FlatPoint
 import fromcrackpot.kintsugi.cga.d2.shapes.primitives.FlatDirection
@@ -23,6 +24,7 @@ class BallBounceTest {
             ballCharged = ShapeStyle.POLYGON,
             sounds = TEST_SOUNDS,
         ),
+        Progress(),
     )
 
     private fun step(world: BrickIt, dt: Double) = world.step(dt)
@@ -46,6 +48,18 @@ class BallBounceTest {
         assertEquals(FlatDirection(-v.px, v.py), world.ball.velocity)
         // Time-exact continuation: overshoot mirrored, ball strictly inside by `depth`.
         assertEquals(FlatPoint(391.5 + travel - 2.0 * depth, v.py * DT), world.ball.centroid)
+    }
+
+    @Test
+    fun `the ceiling is the score strip's lower edge`() {
+        val world = world()
+        world.ball *= T(-world.ball.x, 251.0 - world.ball.y) // 1 below the ceiling at y = 260
+        world.ball.velocity = FlatDirection(0.0, BALL_SPEED)
+
+        step(world, DT)
+
+        assertEquals(FlatDirection(0.0, -BALL_SPEED), world.ball.velocity)
+        assertEquals(FlatPoint(0.0, 253.0 - BALL_SPEED * DT), world.ball.centroid)
     }
 
     @Test

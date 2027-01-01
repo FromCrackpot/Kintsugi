@@ -6,7 +6,7 @@ import fromcrackpot.kintsugi.scenegraph.SceneBounds
 import fromcrackpot.kintsugi.scenegraph.nodes.primitives.CircleNode
 import fromcrackpot.kintsugi.scenegraph.nodes.primitives.RoundPointNode
 import fromcrackpot.kintsugi.scenegraph.nodes.ShapeNode
-import fromcrackpot.kintsugi.scenegraph.style.ShapeColor
+import fromcrackpot.kintsugi.scenegraph.style.Color
 import fromcrackpot.kintsugi.scenegraph.style.ShapeDash
 import fromcrackpot.kintsugi.scenegraph.style.ShapeStyle
 import fromcrackpot.kintsugi.svg.KATTR_AW
@@ -65,8 +65,8 @@ internal fun XmlReader.parseCircleElement(viewBox: SceneBounds, inherited: Inher
 
 /**
  * Parses a `<circle k:type="round-point">` (cursor on its START_ELEMENT) into a `RoundPointNode`.
- * `DipoleParser` also calls it for the dipole carrier's round-point children, after checking
- * the `k:type` discriminator itself, with the carrier's chain as [inherited].
+ * `DipoleParser` and `RoundPointParser` also call it for their carrier's round-point children, after
+ * checking the `k:type` discriminator themselves, with the carrier's chain as [inherited].
  *
  * - The element `r` is the render marker size (`size = 2·r`), NOT the algebraic radius.
  * - The raw `aw` (e4 blade weight) rides in `k:aw`. It is CGA-space, like the position read from
@@ -90,9 +90,9 @@ internal fun XmlReader.parseRoundPointCircle(
     val aw = kAttrAsDouble(KATTR_AW)
     val fill = readColorAttr("fill", loc) ?: inherited.fill
 
-    val rv = r ?: throw MalformedRoundPointException("missing required attribute r", loc)
+    val rv = r ?: throw MalformedRoundPointException("missing required attribute r on <circle>", loc)
     if (rv <= 0.0) {
-        throw MalformedRoundPointException("r must be > 0, was $rv", loc)
+        throw MalformedRoundPointException("r on <circle> must be > 0, was $rv", loc)
     }
     val point = decodeRoundPoint(cx ?: 0.0, cy ?: 0.0, aw, viewBox)
     val style = ShapeStyle(
@@ -116,8 +116,8 @@ private fun circleFrom(
     cy: Double?,
     r: Double?,
     flags: String?,
-    fill: ShapeColor?,
-    stroke: ShapeColor?,
+    fill: Color?,
+    stroke: Color?,
     strokeWidth: Double?,
     dash: ShapeDash?,
     tags: Set<String>,

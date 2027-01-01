@@ -1,8 +1,18 @@
 package fromcrackpot.kintsugi.cga.d2.operations.products
 
+import fromcrackpot.kintsugi.cga.assertNear
+import fromcrackpot.kintsugi.cga.assertSameShape
+import fromcrackpot.kintsugi.cga.circle
 import fromcrackpot.kintsugi.cga.d2.shapes.primitives.*
 import fromcrackpot.kintsugi.cga.d2.shapes.composites.Segment
 import fromcrackpot.kintsugi.cga.d2.exceptions.DegenerateDipoleException
+import fromcrackpot.kintsugi.cga.degenerate
+import fromcrackpot.kintsugi.cga.flatPoint
+import fromcrackpot.kintsugi.cga.imaginaryCircle
+import fromcrackpot.kintsugi.cga.realDipole
+import fromcrackpot.kintsugi.cga.REACH
+import fromcrackpot.kintsugi.cga.sweep
+import kotlin.math.hypot
 import kotlin.math.sqrt
 import kotlin.test.*
 
@@ -165,6 +175,115 @@ class MeetTest {
     }
 
     /*
+    Dipole meet Line => RoundPoint
+    */
+
+    @Test
+    fun `dipole meets line at the same point as line meet dipole`() {
+        val dipole = RoundPoint(-10.0, 0.0) join RoundPoint(10.0, 0.0)
+        val line = Line(1.0, 0.0, -100.0) // x = 100
+        assertEquals(line meet dipole, dipole meet line)
+    }
+
+    /*
+    Circle meet FlatPoint => RoundPoint
+    */
+
+    @Test
+    fun `circle meets the flat point at its center sized by the full radius`() {
+        val p = Circle(0.0, 0.0, 2.0) meet FlatPoint(0.0, 0.0)
+        assertEquals(RoundPoint(0.0, 0.0, 1.0, 2.0), p)
+        assertEquals(4.0, p.radius2)
+    }
+
+    @Test
+    fun `circle meets a flat point on it in the plain point`() {
+        assertEquals(RoundPoint(1.0, 0.0), Circle(0.0, 0.0, 1.0) meet FlatPoint(1.0, 0.0))
+    }
+
+    @Test
+    fun `circle meets a flat point outside it in an imaginary point`() {
+        // radius² = r² − d² = 1 − 4
+        val p = Circle(0.0, 0.0, 1.0) meet FlatPoint(2.0, 0.0)
+        assertEquals(RoundPoint(2.0, 0.0, 1.0, 0.5), p)
+        assertEquals(-3.0, p.radius2)
+    }
+
+    @Test
+    fun `circle meets a flat point at its position sized by the circle`() = sweep {
+        val circle = if (nextBoolean()) circle() else imaginaryCircle()
+        val flatPoint = flatPoint()
+        val point = circle meet flatPoint
+        assertSameShape(flatPoint, point.toFlat)
+        assertNear(circle.radius2 - squaredDistance(flatPoint, circle.center.toFlat), point.radius2, "$point against $circle")
+        assertSameShape(point, -circle meet flatPoint)
+        assertSameShape(point, flatPoint meet circle)
+    }
+
+    /*
+    Circle meet Dipole => RoundPoint
+    */
+
+    @Test
+    fun `circle meets a dipole at the center of the swap circle crossing it at right angles`() {
+        // O = (1.4, 0): OA·OB = 0.6 · 1.6 = 0.96 = |O|² − 1, so radius² = −0.96.
+        val p = Circle(0.0, 0.0, 1.0) meet (RoundPoint(2.0, 0.0) join RoundPoint(3.0, 0.0))
+        assertEquals(RoundPoint(1.4, 0.0, 1.0, 0.5), p)
+        assertTrue(p.isImaginary)
+    }
+
+    @Test
+    fun `circle meets a dipole in a real point between its endpoints`() {
+        // O = (0.2, 0): OA·OB = −3.2 · 0.3 = −0.96 = |O|² − 1, so radius² = 0.96.
+        val p = Circle(0.0, 0.0, 1.0) meet (RoundPoint(-3.0, 0.0) join RoundPoint(0.5, 0.0))
+        assertEquals(RoundPoint(0.2, 0.0, 1.0, 0.5), p)
+        assertFalse(p.isImaginary)
+    }
+
+    @Test
+    fun `circle through one endpoint meets the dipole at that endpoint`() {
+        assertEquals(RoundPoint(1.0, 0.0), Circle(0.0, 0.0, 1.0) meet (RoundPoint(1.0, 0.0) join RoundPoint(3.0, 0.0)))
+    }
+
+    @Test
+    fun `circle through both endpoints meets the dipole in the all-zero point`() {
+        val p = Circle(0.0, 0.0, 1.0) meet (RoundPoint(1.0, 0.0) join RoundPoint(0.0, 1.0))
+        assertEquals(RoundPoint(0.0, 0.0, 0.0, 0.0), p)
+    }
+
+    @Test
+    fun `circle centered on the perpendicular bisector meets the dipole at infinity`() {
+        val p = Circle(0.0, 0.0, 1.0) meet (RoundPoint(-2.0, 0.0) join RoundPoint(2.0, 0.0))
+        assertTrue(p.isAtInfinity)
+    }
+
+    @Test
+    fun `circle meets a dipole at the center of the circle crossing it at right angles that swaps the endpoints`() = sweep {
+        val dipole = realDipole()
+        val a = dipole.start.toFlat
+        val b = dipole.end.toFlat
+        if (degenerate()) {
+            val s = nextDouble(-2.0, 2.0)
+            val equidistant = Circle(
+                (a.px + b.px) / 2 - s * (b.py - a.py),
+                (a.py + b.py) / 2 + s * (b.px - a.px),
+                nextDouble(1.0, 500.0),
+            )
+            assertTrue((equidistant meet dipole).isAtInfinity, "$equidistant equidistant from $dipole")
+            return@sweep
+        }
+        val circle = circle()
+        val center = circle meet dipole
+        val o = center.toFlat
+        if (hypot(o.px, o.py) > 10 * REACH) return@sweep // |O|²·ε outgrows the quantum
+        val size = -center.radius2 / (center.az * center.az)
+        assertNear(0.0, (a.px - o.px) * (b.py - o.py) - (a.py - o.py) * (b.px - o.px), "$center off the carrier of $dipole")
+        assertNear(size, (a.px - o.px) * (b.px - o.px) + (a.py - o.py) * (b.py - o.py), "$center against $dipole")
+        assertNear(circle.radius2 + size, squaredDistance(o, circle.center.toFlat), "$center against $circle")
+        assertSameShape(center, dipole meet circle)
+    }
+
+    /*
     Line meet Segment => RoundPoint?  (bent: null on miss)
     */
 
@@ -269,3 +388,6 @@ class MeetTest {
         assertNull(s1 meet s2)
     }
 }
+
+private fun squaredDistance(p: FlatPoint, q: FlatPoint): Double =
+    (p.px - q.px) * (p.px - q.px) + (p.py - q.py) * (p.py - q.py)

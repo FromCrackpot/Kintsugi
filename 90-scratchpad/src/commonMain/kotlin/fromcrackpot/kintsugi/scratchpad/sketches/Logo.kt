@@ -12,7 +12,7 @@ import fromcrackpot.kintsugi.scenegraph.nodes.primitives.CircleNode
 import fromcrackpot.kintsugi.scenegraph.nodes.primitives.DipoleNode
 import fromcrackpot.kintsugi.scenegraph.nodes.primitives.FlatPointNode
 import fromcrackpot.kintsugi.scenegraph.nodes.primitives.LineNode
-import fromcrackpot.kintsugi.scenegraph.style.ShapeColor
+import fromcrackpot.kintsugi.scenegraph.style.Color
 import fromcrackpot.kintsugi.scenegraph.style.ShapeStyle
 
 /** Scene half-extent, framing the floor 480×480 around the CGA origin like the smiley. */
@@ -32,14 +32,14 @@ fun logoScene(): GroupNode = GroupNode(
         val dipole = line meet circle
 
         listOf(
-            PolygonNode(bg, ShapeStyle.POLYGON.copy(fill = ShapeColor.BLACK)),
-            LineNode(line, ShapeStyle.LINE.copy(stroke = ShapeColor.GREEN, strokeWidth = EXTENT(0.02))),
+            PolygonNode(bg, ShapeStyle.POLYGON.copy(fill = Color.BLACK)),
+            LineNode(line, ShapeStyle.LINE.copy(stroke = Color.GREEN, strokeWidth = EXTENT(0.02))),
             CircleNode(
                 circle,
-                ShapeStyle.CIRCLE.copy(stroke = ShapeColor.GREEN, fill = ShapeColor.BLACK, strokeWidth = EXTENT(0.02))
+                ShapeStyle.CIRCLE.copy(stroke = Color.GREEN, fill = Color.BLACK, strokeWidth = EXTENT(0.02))
             ),
-            FlatPointNode(center, ShapeStyle.POINT.copy(fill = ShapeColor.GREEN, size = EXTENT(0.05))),
-            DipoleNode(dipole, ShapeStyle.DIPOLE.copy(fill = ShapeColor.YELLOW, size = EXTENT(0.07))),
+            FlatPointNode(center, ShapeStyle.POINT.copy(fill = Color.GREEN, size = EXTENT(0.05))),
+            DipoleNode(dipole, ShapeStyle.DIPOLE.copy(fill = Color.YELLOW, size = EXTENT(0.07))),
         )
     },
     bounds = SceneBounds(-EXTENT, -EXTENT, 2 * EXTENT, 2 * EXTENT),

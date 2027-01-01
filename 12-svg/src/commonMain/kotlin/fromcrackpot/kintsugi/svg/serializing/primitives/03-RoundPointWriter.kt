@@ -4,6 +4,7 @@ import fromcrackpot.kintsugi.cga.d2.shapes.primitives.RoundPoint
 import fromcrackpot.kintsugi.scenegraph.SceneBounds
 import fromcrackpot.kintsugi.scenegraph.nodes.primitives.RoundPointNode
 import fromcrackpot.kintsugi.scenegraph.style.ImaginaryChrome
+import fromcrackpot.kintsugi.scenegraph.style.RoundPointChrome
 import fromcrackpot.kintsugi.scenegraph.style.ShapeDash
 import fromcrackpot.kintsugi.scenegraph.style.ShapeStyle
 import fromcrackpot.kintsugi.svg.*
@@ -13,13 +14,15 @@ import fromcrackpot.kintsugi.svg.serializing.formatSvgNumber
 import nl.adaptivity.xmlutil.XmlWriter
 
 /**
- * Round point → `<circle k:type="round-point">`.
+ * Round point → `<circle k:type="round-point">`, inside a `<g k:type="round-point">` carrier when sized.
  *
  * - The element `r` is the render marker size (`size/2`), NOT the algebraic radius.
  * - `k:aw` is **always emitted**, a core attribute under the module's two-tier emission rule (core
  *   always, optional features only when active). The parser tolerates its absence on hand-authored input.
  * - An imaginary round point draws as a ring (see [writeRoundPointMarker]); its dash is the authored
  *   one, else `ImaginaryChrome.DASH` in `k:chrome`. A real one writes only an authored dash.
+ * - A sized point (`RoundPointChrome.appliesTo`) writes the carrier form: `<g k:type="round-point">`
+ *   holding the disc chrome `<circle>` ([writeRoundPointDisc]), then the same marker element.
  * - A RoundPoint at infinity cannot be encoded, so it skips with a warning.
  */
 internal fun XmlWriter.writeRoundPointCircle(shape: RoundPointNode, viewBox: SceneBounds) {
@@ -30,6 +33,12 @@ internal fun XmlWriter.writeRoundPointCircle(shape: RoundPointNode, viewBox: Sce
         warn("skipping RoundPoint at infinity (cannot encode as <circle>): $p")
         return
     }
+    val sized = RoundPointChrome.appliesTo(p)
+    if (sized) {
+        startTag(SVG_NS, "g", "")
+        kAttr(KATTR_TYPE, KTYPE_ROUND_POINT)
+        writeRoundPointDisc(p, style, viewBox)
+    }
     writeRoundPointMarker(
         p, style, viewBox,
         ring = p.isImaginary,
@@ -37,6 +46,22 @@ internal fun XmlWriter.writeRoundPointCircle(shape: RoundPointNode, viewBox: Sce
         dashDerived = style.dash == null,
         tags = shape.tags,
     )
+    if (sized) endTag(SVG_NS, "g", "")
+}
+
+/**
+ * The disc chrome of a sized round point: `<circle cx cy r fill fill-opacity>`, `r` = `RoundPoint.radius`,
+ * `fill-opacity` = `RoundPointChrome.DISC_OPACITY`. The parser ignores it entirely.
+ */
+private fun XmlWriter.writeRoundPointDisc(p: RoundPoint, style: ShapeStyle, viewBox: SceneBounds) {
+    val (svgCx, svgCy) = cgaToSvg(p.ax, p.ay, viewBox)
+    startTag(SVG_NS, "circle", "")
+    attribute(null, "cx", null, svgCx.formatSvgNumber())
+    attribute(null, "cy", null, svgCy.formatSvgNumber())
+    attribute(null, "r", null, p.radius.formatSvgNumber())
+    colorAttr("fill", style.fill)
+    attribute(null, "fill-opacity", null, RoundPointChrome.DISC_OPACITY.formatSvgNumber())
+    endTag(SVG_NS, "circle", "")
 }
 
 /**

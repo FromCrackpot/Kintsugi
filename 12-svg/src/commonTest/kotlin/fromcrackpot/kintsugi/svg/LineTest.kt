@@ -5,7 +5,7 @@ import fromcrackpot.kintsugi.cga.d2.shapes.primitives.FlatPoint
 import fromcrackpot.kintsugi.cga.d2.shapes.primitives.Line
 import fromcrackpot.kintsugi.scenegraph.nodes.primitives.LineNode
 import fromcrackpot.kintsugi.scenegraph.nodes.ShapeNode
-import fromcrackpot.kintsugi.scenegraph.style.ShapeColor
+import fromcrackpot.kintsugi.scenegraph.style.Color
 import fromcrackpot.kintsugi.scenegraph.style.ShapeStrokeCap
 import fromcrackpot.kintsugi.scenegraph.style.ShapeStyle
 import kotlin.test.*
@@ -23,7 +23,7 @@ class LineTest {
         val root = parseSvg(LINE_DIAGONAL_SVG)
         val expected = FlatPoint(-50.0, 50.0) join FlatPoint(50.0, -50.0)
         // SVG defaults applied at parse: stroke=none, stroke-width=1.
-        val defaultStyle = ShapeStyle(stroke = ShapeColor.NONE, strokeWidth = 1.0)
+        val defaultStyle = ShapeStyle(stroke = Color.NONE, strokeWidth = 1.0)
         assertEquals(
             listOf(LineNode(Line(expected.gx, expected.gy, expected.gz), defaultStyle)),
             root.children,
@@ -33,13 +33,13 @@ class LineTest {
     @Test fun `tagged line carries stroke and stroke-width style`() {
         val root = parseSvg(LINE_DIAGONAL_STYLED_SVG)
         val shape = root.children.single() as ShapeNode
-        assertEquals(ShapeStyle(stroke = ShapeColor(0xFFFF0000UL), strokeWidth = 2.0), shape.style)
+        assertEquals(ShapeStyle(stroke = Color(0xFFFF0000UL), strokeWidth = 2.0), shape.style)
     }
 
     @Test fun `tagged line carries a square stroke-linecap`() {
         val shape = parseSvg(LINE_DIAGONAL_SQUARECAP_SVG).children.single() as ShapeNode
         assertEquals(
-            ShapeStyle(stroke = ShapeColor(0xFFFF0000UL), strokeWidth = 2.0, strokeCap = ShapeStrokeCap.SQUARE),
+            ShapeStyle(stroke = Color(0xFFFF0000UL), strokeWidth = 2.0, strokeCap = ShapeStrokeCap.SQUARE),
             shape.style,
         )
     }

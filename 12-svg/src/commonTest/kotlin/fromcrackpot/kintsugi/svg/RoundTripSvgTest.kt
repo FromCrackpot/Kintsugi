@@ -12,7 +12,7 @@ import fromcrackpot.kintsugi.scenegraph.nodes.*
 import fromcrackpot.kintsugi.scenegraph.nodes.GroupNode
 import fromcrackpot.kintsugi.scenegraph.nodes.composites.*
 import fromcrackpot.kintsugi.scenegraph.nodes.primitives.*
-import fromcrackpot.kintsugi.scenegraph.style.ShapeColor
+import fromcrackpot.kintsugi.scenegraph.style.Color
 import fromcrackpot.kintsugi.scenegraph.style.ShapeDash
 import fromcrackpot.kintsugi.scenegraph.style.ShapeStrokeCap
 import fromcrackpot.kintsugi.scenegraph.style.ShapeStyle
@@ -91,7 +91,7 @@ class RoundTripSvgTest {
     @Test fun `flat-point render size round-trips through the rect geometry`() {
         val original = GroupNode(
             bounds = SceneBounds(0.0, 0.0, 100.0, 100.0),
-            children = listOf(FlatPointNode(FlatPoint(0.0, 0.0), ShapeStyle(fill = ShapeColor.GREEN, size = 12.0))),
+            children = listOf(FlatPointNode(FlatPoint(0.0, 0.0), ShapeStyle(fill = Color.GREEN, size = 12.0))),
         )
         val once = parseSvg(serializeSvg(original))
         assertEquals(12.0, (once.children.single() as ShapeNode).style.size)
@@ -101,13 +101,13 @@ class RoundTripSvgTest {
     /* COLOR ROUND-TRIPS: explicit styles round-trip byte-for-byte at the model level */
 
     // The style a point fixture round-trips into: explicit fill + size from the geometry (size 8 == default).
-    private fun pointRoundTripStyle(fill: ShapeColor) =
+    private fun pointRoundTripStyle(fill: Color) =
         ShapeStyle(fill = fill, size = ShapeStyle.defaultFor(FlatPoint(0.0, 0.0)).size)
 
     @Test fun `opaque color round-trips`() {
         val original = GroupNode(
             bounds = SceneBounds(0.0, 0.0, 100.0, 100.0),
-            children = listOf(FlatPointNode(FlatPoint(0.0, 0.0), pointRoundTripStyle(ShapeColor.rgb(0xFF, 0x00, 0x00)))),
+            children = listOf(FlatPointNode(FlatPoint(0.0, 0.0), pointRoundTripStyle(Color.rgb(0xFF, 0x00, 0x00)))),
         )
         assertEquals(original, parseSvg(serializeSvg(original)))
     }
@@ -115,15 +115,15 @@ class RoundTripSvgTest {
     @Test fun `alpha color round-trips`() {
         val original = GroupNode(
             bounds = SceneBounds(0.0, 0.0, 100.0, 100.0),
-            children = listOf(FlatPointNode(FlatPoint(0.0, 0.0), pointRoundTripStyle(ShapeColor.rgb(0x11, 0x22, 0x33, 0x44)))),
+            children = listOf(FlatPointNode(FlatPoint(0.0, 0.0), pointRoundTripStyle(Color.rgb(0x11, 0x22, 0x33, 0x44)))),
         )
         assertEquals(original, parseSvg(serializeSvg(original)))
     }
 
-    @Test fun `fill='none' round-trips as ShapeColor NONE`() {
+    @Test fun `fill='none' round-trips as Color NONE`() {
         val original = GroupNode(
             bounds = SceneBounds(0.0, 0.0, 100.0, 100.0),
-            children = listOf(FlatPointNode(FlatPoint(0.0, 0.0), pointRoundTripStyle(ShapeColor.NONE))),
+            children = listOf(FlatPointNode(FlatPoint(0.0, 0.0), pointRoundTripStyle(Color.NONE))),
         )
         assertEquals(original, parseSvg(serializeSvg(original)))
     }
@@ -131,11 +131,11 @@ class RoundTripSvgTest {
     @Test fun `zero-alpha color canonicalises to NONE then round-trips`() {
         val original = GroupNode(
             bounds = SceneBounds(0.0, 0.0, 100.0, 100.0),
-            children = listOf(FlatPointNode(FlatPoint(0.0, 0.0), ShapeStyle(fill = ShapeColor.rgb(0x12, 0x34, 0x56, 0x00), size = 8.0))),
+            children = listOf(FlatPointNode(FlatPoint(0.0, 0.0), ShapeStyle(fill = Color.rgb(0x12, 0x34, 0x56, 0x00), size = 8.0))),
         )
         val reloaded = parseSvg(serializeSvg(original))
-        // The reloaded shape's fill is ShapeColor.NONE (canonical equivalence class), not the original #12345600.
-        assertEquals(ShapeColor.NONE, (reloaded.children.single() as ShapeNode).style.fill)
+        // The reloaded shape's fill is Color.NONE (canonical equivalence class), not the original #12345600.
+        assertEquals(Color.NONE, (reloaded.children.single() as ShapeNode).style.fill)
     }
 
     /* CIRCLE ROUND-TRIPS */
@@ -156,8 +156,8 @@ class RoundTripSvgTest {
                 CircleNode(
                     Circle(5.0, -3.0, 7.5),
                     ShapeStyle(
-                        fill = ShapeColor.rgb(0xFF, 0x00, 0x00),
-                        stroke = ShapeColor.rgb(0x00, 0x00, 0xFF),
+                        fill = Color.rgb(0xFF, 0x00, 0x00),
+                        stroke = Color.rgb(0x00, 0x00, 0xFF),
                         strokeWidth = 2.0,
                     ),
                 ),
@@ -226,7 +226,7 @@ class RoundTripSvgTest {
         val p = RoundPoint(10.0, 5.0, 1.0, 67.0) // radius² = 9
         val original = GroupNode(
             bounds = SceneBounds(0.0, 0.0, 100.0, 100.0),
-            children = listOf(RoundPointNode(p, ShapeStyle(fill = ShapeColor.GREEN, size = 8.0))),
+            children = listOf(RoundPointNode(p, ShapeStyle(fill = Color.GREEN, size = 8.0))),
         )
         val once = parseSvg(serializeSvg(original))
         val rt = (once.children.single() as ShapeNode).shape as RoundPoint
@@ -234,6 +234,28 @@ class RoundTripSvgTest {
         assertEquals(67.0, rt.aw)
         assertEquals(9.0, rt.radius2)
         assertEquals(original, once)
+    }
+
+    @Test fun `bare sized round point re-saves in the carrier form - same point`() {
+        val bare = parseSvg(NON_NULL_ROUND_POINT_SVG)
+        val saved = serializeSvg(bare)
+        assertTrue(saved.contains("""<g k:type="round-point">"""), "expected the carrier form, got:\n$saved")
+        assertEquals(bare, parseSvg(saved))
+    }
+
+    @Test fun `sized round point with tags and an authored dash round-trips`() {
+        val original = GroupNode(
+            bounds = SceneBounds(0.0, 0.0, 100.0, 100.0),
+            children = listOf(
+                RoundPointNode(
+                    RoundPoint(10.0, 5.0, 1.0, 60.5),
+                    ShapeStyle(fill = Color.GREEN, size = 8.0, dash = ShapeDash(listOf(1.0, 1.0))),
+                    setOf("spark"),
+                ),
+            ),
+        )
+        assertEquals(original, parseSvg(serializeSvg(original)))
+        assertIdempotent(original)
     }
 
     @Test fun `hand-authored round point without k aw parses - then re-emits with k aw`() {
@@ -251,7 +273,7 @@ class RoundTripSvgTest {
         assertTrue(p.isImaginary)
         val original = GroupNode(
             bounds = SceneBounds(0.0, 0.0, 100.0, 100.0),
-            children = listOf(RoundPointNode(p, ShapeStyle(fill = ShapeColor.GREEN, size = 8.0))),
+            children = listOf(RoundPointNode(p, ShapeStyle(fill = Color.GREEN, size = 8.0))),
         )
         val once = parseSvg(serializeSvg(original))
         val rt = (once.children.single() as ShapeNode).shape as RoundPoint
@@ -312,7 +334,7 @@ class RoundTripSvgTest {
             children = listOf(
                 LineNode(
                     Line(1.0, 0.0, 0.0), // vertical line x = 0
-                    ShapeStyle(stroke = ShapeColor.rgb(0xFF, 0xD7, 0x00), strokeWidth = 2.0),
+                    ShapeStyle(stroke = Color.rgb(0xFF, 0xD7, 0x00), strokeWidth = 2.0),
                 ),
             ),
         )
@@ -396,7 +418,7 @@ class RoundTripSvgTest {
             children = listOf(
                 SegmentNode(
                     Segment(FlatPoint(-30.0, 30.0), FlatPoint(30.0, -30.0)),
-                    ShapeStyle(stroke = ShapeColor.rgb(0xFF, 0x00, 0x00), strokeWidth = 2.0),
+                    ShapeStyle(stroke = Color.rgb(0xFF, 0x00, 0x00), strokeWidth = 2.0),
                 ),
             ),
         )
@@ -409,7 +431,7 @@ class RoundTripSvgTest {
             children = listOf(
                 SegmentNode(
                     Segment(FlatPoint(-30.0, 30.0), FlatPoint(30.0, -30.0)),
-                    ShapeStyle(stroke = ShapeColor.rgb(0xFF, 0x00, 0x00), strokeWidth = 2.0, strokeCap = ShapeStrokeCap.ROUND),
+                    ShapeStyle(stroke = Color.rgb(0xFF, 0x00, 0x00), strokeWidth = 2.0, strokeCap = ShapeStrokeCap.ROUND),
                 ),
             ),
         )
@@ -422,7 +444,7 @@ class RoundTripSvgTest {
             children = listOf(
                 LineNode(
                     Line(1.0, 0.0, 0.0), // vertical line x = 0
-                    ShapeStyle(stroke = ShapeColor.rgb(0xFF, 0x00, 0x00), strokeWidth = 2.0, strokeCap = ShapeStrokeCap.SQUARE),
+                    ShapeStyle(stroke = Color.rgb(0xFF, 0x00, 0x00), strokeWidth = 2.0, strokeCap = ShapeStrokeCap.SQUARE),
                 ),
             ),
         )
@@ -447,8 +469,8 @@ class RoundTripSvgTest {
                 PolygonNode(
                     Polygon.Rectangle(FlatPoint(-30.0, 0.0), FlatPoint(10.0, 20.0)),
                     ShapeStyle(
-                        fill = ShapeColor.rgb(0xFF, 0x00, 0x00),
-                        stroke = ShapeColor.rgb(0x00, 0x00, 0xFF),
+                        fill = Color.rgb(0xFF, 0x00, 0x00),
+                        stroke = Color.rgb(0x00, 0x00, 0xFF),
                         strokeWidth = 2.0,
                     ),
                 ),
@@ -606,14 +628,14 @@ class RoundTripSvgTest {
             children = listOf(
                 DipoleNode(
                     dipole,
-                    ShapeStyle(fill = ShapeColor.rgb(0xFF, 0x00, 0x00), size = 12.0),
+                    ShapeStyle(fill = Color.rgb(0xFF, 0x00, 0x00), size = 12.0),
                 ),
             ),
         )
         val once = parseSvg(serializeSvg(original))
         val shape = once.children.single() as ShapeNode
         assertEquals(dipole, shape.shape)
-        assertEquals(ShapeColor.rgb(0xFF, 0x00, 0x00), shape.style.fill)
+        assertEquals(Color.rgb(0xFF, 0x00, 0x00), shape.style.fill)
         assertEquals(12.0, shape.style.size)
     }
 

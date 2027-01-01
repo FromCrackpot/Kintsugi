@@ -13,7 +13,7 @@ import fromcrackpot.kintsugi.scenegraph.nodes.*
 import fromcrackpot.kintsugi.scenegraph.nodes.GroupNode
 import fromcrackpot.kintsugi.scenegraph.nodes.composites.*
 import fromcrackpot.kintsugi.scenegraph.nodes.primitives.*
-import fromcrackpot.kintsugi.scenegraph.style.ShapeColor
+import fromcrackpot.kintsugi.scenegraph.style.Color
 import fromcrackpot.kintsugi.scenegraph.style.ShapeStyle
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -23,10 +23,10 @@ class ParseSvgTest {
 
     // The style a point fixture (render size 8) round-trips into: explicit fill + size from the geometry.
     // Size 8 matches ShapeStyle.POINT.size, so these also read as the per-primitive default size.
-    private fun pointStyle(fill: ShapeColor) =
+    private fun pointStyle(fill: Color) =
         ShapeStyle(fill = fill, size = ShapeStyle.POINT.size)
-    private val circleDefaultStyle = ShapeStyle(fill = ShapeColor.BLACK, stroke = ShapeColor.NONE, strokeWidth = 1.0)
-    private val lineDefaultStyle = ShapeStyle(stroke = ShapeColor.NONE, strokeWidth = 1.0)
+    private val circleDefaultStyle = ShapeStyle(fill = Color.BLACK, stroke = Color.NONE, strokeWidth = 1.0)
+    private val lineDefaultStyle = ShapeStyle(stroke = Color.NONE, strokeWidth = 1.0)
 
     /* VIEWBOX */
 
@@ -51,7 +51,7 @@ class ParseSvgTest {
         val root = parseSvg(ONE_FLAT_POINT_SVG)
         val p = FlatPoint(-40.0, 40.0)
         assertEquals(
-            listOf(FlatPointNode(p, pointStyle(ShapeColor.BLACK))),
+            listOf(FlatPointNode(p, pointStyle(Color.BLACK))),
             root.children,
         )
     }
@@ -69,7 +69,7 @@ class ParseSvgTest {
         val root = parseSvg(ONE_ROUND_POINT_SVG)
         val p = RoundPoint(0.0, 0.0)
         assertEquals(
-            listOf(RoundPointNode(p, pointStyle(ShapeColor.BLACK))),
+            listOf(RoundPointNode(p, pointStyle(Color.BLACK))),
             root.children,
         )
     }
@@ -98,6 +98,30 @@ class ParseSvgTest {
         assertTrue(p.isImaginary)
     }
 
+    @Test fun `round-point carrier parses to its one point - disc ignored and tags unioned`() {
+        val root = parseSvg(SIZED_ROUND_POINT_CARRIER_SVG)
+        val node = root.children.single() as RoundPointNode
+        val p = (node as ShapeNode).shape as RoundPoint
+        assertEquals(10.0, p.ax)
+        assertEquals(5.0, p.ay)
+        assertEquals(9.0, p.radius2)
+        assertEquals(Color.GREEN, node.style.fill)
+        assertEquals(8.0, node.style.size)
+        assertEquals(setOf("carrier", "point"), node.tags)
+    }
+
+    @Test fun `round-point carrier without a point is malformed`() {
+        kotlin.test.assertFailsWith<MalformedRoundPointException> { parseSvg(ROUND_POINT_CARRIER_NO_POINT_SVG) }
+    }
+
+    @Test fun `round-point carrier with two points is malformed`() {
+        kotlin.test.assertFailsWith<MalformedRoundPointException> { parseSvg(ROUND_POINT_CARRIER_TWO_POINTS_SVG) }
+    }
+
+    @Test fun `round-point carrier with a non-circle child is malformed`() {
+        kotlin.test.assertFailsWith<MalformedRoundPointException> { parseSvg(ROUND_POINT_CARRIER_LINE_CHILD_SVG) }
+    }
+
     @Test fun `round-point without k aw is a null point`() {
         val root = parseSvg(ONE_ROUND_POINT_SVG)
         val p = (root.children.single() as ShapeNode).shape as RoundPoint
@@ -115,10 +139,10 @@ class ParseSvgTest {
         val d = RoundPoint(100.0, -50.0)
         assertEquals(
             listOf(
-                FlatPointNode(a, pointStyle(ShapeColor.BLACK)),
-                FlatPointNode(b, pointStyle(ShapeColor.BLACK)),
-                RoundPointNode(c, pointStyle(ShapeColor.BLACK)),
-                RoundPointNode(d, pointStyle(ShapeColor.BLACK)),
+                FlatPointNode(a, pointStyle(Color.BLACK)),
+                FlatPointNode(b, pointStyle(Color.BLACK)),
+                RoundPointNode(c, pointStyle(Color.BLACK)),
+                RoundPointNode(d, pointStyle(Color.BLACK)),
             ),
             root.children,
         )
@@ -146,7 +170,7 @@ class ParseSvgTest {
 
     @Test fun `missing fill on rect materialises SVG default black`() {
         val root = parseSvg(ONE_FLAT_POINT_SVG)
-        assertEquals(pointStyle(ShapeColor.BLACK), (root.children.single() as ShapeNode).style)
+        assertEquals(pointStyle(Color.BLACK), (root.children.single() as ShapeNode).style)
     }
 
     @Test fun `parsed FlatPoint style size matches the default-sized fixture`() {
@@ -161,41 +185,41 @@ class ParseSvgTest {
         assertEquals(ShapeStyle.defaultFor(shape.shape).size, shape.style.size)
     }
 
-    @Test fun `fill='none' on rect parses to ShapeColor NONE`() {
+    @Test fun `fill='none' on rect parses to Color NONE`() {
         val root = parseSvg(FILL_NONE_SVG)
-        assertEquals(pointStyle(ShapeColor.NONE), (root.children.single() as ShapeNode).style)
+        assertEquals(pointStyle(Color.NONE), (root.children.single() as ShapeNode).style)
     }
 
     @Test fun `parses 6-digit hex fill`() {
         val root = parseSvg(FILL_HEX6_SVG)
-        assertEquals(pointStyle(ShapeColor.rgb(0xFF, 0x00, 0x00)), (root.children.single() as ShapeNode).style)
+        assertEquals(pointStyle(Color.rgb(0xFF, 0x00, 0x00)), (root.children.single() as ShapeNode).style)
     }
 
     @Test fun `parses 3-digit hex shorthand and case-insensitive`() {
         val root = parseSvg(FILL_HEX3_SHORTHAND_SVG)
-        assertEquals(pointStyle(ShapeColor.rgb(0xFF, 0x00, 0x00)), (root.children.single() as ShapeNode).style)
+        assertEquals(pointStyle(Color.rgb(0xFF, 0x00, 0x00)), (root.children.single() as ShapeNode).style)
     }
 
     @Test fun `parses 8-digit hex with alpha`() {
         val root = parseSvg(FILL_HEX8_SVG)
-        assertEquals(pointStyle(ShapeColor.rgb(0x11, 0x22, 0x33, 0x44)), (root.children.single() as ShapeNode).style)
+        assertEquals(pointStyle(Color.rgb(0x11, 0x22, 0x33, 0x44)), (root.children.single() as ShapeNode).style)
     }
 
-    @Test fun `parses 8-digit hex zero-alpha as ShapeColor NONE`() {
+    @Test fun `parses 8-digit hex zero-alpha as Color NONE`() {
         val root = parseSvg(FILL_HEX8_ZERO_ALPHA_SVG)
-        // Canonicalization: any zero-alpha color collapses to ShapeColor.NONE.
-        assertEquals(pointStyle(ShapeColor.NONE), (root.children.single() as ShapeNode).style)
+        // Canonicalization: any zero-alpha color collapses to Color.NONE.
+        assertEquals(pointStyle(Color.NONE), (root.children.single() as ShapeNode).style)
     }
 
     @Test fun `parses functional rgb`() {
         val root = parseSvg(FILL_RGB_FUNCTIONAL_SVG)
-        assertEquals(pointStyle(ShapeColor.rgb(0, 128, 255)), (root.children.single() as ShapeNode).style)
+        assertEquals(pointStyle(Color.rgb(0, 128, 255)), (root.children.single() as ShapeNode).style)
     }
 
     @Test fun `parses functional rgba and rounds alpha`() {
         val root = parseSvg(FILL_RGBA_FUNCTIONAL_SVG)
         // 0.5 * 255 + 0.5 = 128
-        assertEquals(pointStyle(ShapeColor.rgb(0xFF, 0x00, 0x00, 0x80)), (root.children.single() as ShapeNode).style)
+        assertEquals(pointStyle(Color.rgb(0xFF, 0x00, 0x00, 0x80)), (root.children.single() as ShapeNode).style)
     }
 
     /* CIRCLES */
@@ -215,8 +239,8 @@ class ParseSvgTest {
         assertEquals(Circle(0.0, 0.0, 10.0), shape.shape)
         assertEquals(
             ShapeStyle(
-                fill = ShapeColor.rgb(0xFF, 0x00, 0x00),
-                stroke = ShapeColor.rgb(0x00, 0x00, 0xFF),
+                fill = Color.rgb(0xFF, 0x00, 0x00),
+                stroke = Color.rgb(0x00, 0x00, 0xFF),
                 strokeWidth = 2.0,
             ),
             shape.style,
@@ -226,7 +250,7 @@ class ParseSvgTest {
     @Test fun `circle with no stroke materialises SVG-default stroke=none stroke-width=1`() {
         val root = parseSvg(ONE_CIRCLE_SVG)
         val style = (root.children.single() as ShapeNode).style
-        assertEquals(ShapeColor.NONE, style.stroke)
+        assertEquals(Color.NONE, style.stroke)
         assertEquals(1.0, style.strokeWidth)
     }
 
@@ -274,7 +298,7 @@ class ParseSvgTest {
         assertEquals(2, root.children.size)
         val backdrop = root.children.first() as ShapeNode
         assertEquals(Polygon.Rectangle(FlatPoint(-50.0, -50.0), FlatPoint(50.0, 50.0)), backdrop.shape)
-        assertEquals(ShapeColor.BLACK, backdrop.style.fill)
+        assertEquals(Color.BLACK, backdrop.style.fill)
         assertTrue((root.children[1] as ShapeNode).shape is FlatPoint)
     }
 
@@ -283,7 +307,7 @@ class ParseSvgTest {
         val shape = root.children.single() as ShapeNode
         // CGA coords are viewBox-centered, so a full-bleed rect spans (-w/2, -h/2)..(w/2, h/2).
         assertEquals(Polygon.Rectangle(FlatPoint(-20.0, -30.0), FlatPoint(20.0, 30.0)), shape.shape)
-        assertEquals(ShapeColor.rgb(0x12, 0x34, 0x56), shape.style.fill)
+        assertEquals(Color.rgb(0x12, 0x34, 0x56), shape.style.fill)
     }
 
     @Test fun `full-bleed rect with rx ry is malformed`() {
@@ -295,14 +319,14 @@ class ParseSvgTest {
         val root = parseSvg(LEADING_FULL_BLEED_RECT_NO_FILL_SVG)
         val shape = root.children.single() as ShapeNode
         assertTrue(shape.shape is Polygon)
-        assertEquals(ShapeColor.BLACK, shape.style.fill)
+        assertEquals(Color.BLACK, shape.style.fill)
     }
 
     @Test fun `full-bleed rect with stroke is a stroked rectangle Polygon`() {
         val root = parseSvg(LEADING_FULL_BLEED_RECT_WITH_STROKE_SVG)
         val shape = root.children.single() as ShapeNode
         assertTrue(shape.shape is Polygon)
-        assertEquals(ShapeColor.rgb(0xFF, 0xFF, 0xFF), shape.style.stroke)
+        assertEquals(Color.rgb(0xFF, 0xFF, 0xFF), shape.style.stroke)
     }
 
     /* ROOT-CASCADE: root <svg fill/stroke/stroke-width> falls back to children whose own attr is absent. */
@@ -310,34 +334,34 @@ class ParseSvgTest {
     @Test fun `root fill propagates to a bare circle`() {
         val root = parseSvg(ROOT_FILL_BARE_CIRCLE_SVG)
         val shape = root.children.single() as ShapeNode
-        assertEquals(ShapeColor.rgb(0xFF, 0x00, 0x00), shape.style.fill)
+        assertEquals(Color.rgb(0xFF, 0x00, 0x00), shape.style.fill)
     }
 
     @Test fun `root fill propagates to a flat-point rect`() {
         val root = parseSvg(ROOT_FILL_FLAT_POINT_SVG)
         val shape = root.children.single() as ShapeNode
         assertTrue(shape.shape is FlatPoint)
-        assertEquals(ShapeColor.rgb(0xFF, 0x00, 0x00), shape.style.fill)
+        assertEquals(Color.rgb(0xFF, 0x00, 0x00), shape.style.fill)
     }
 
     @Test fun `root fill propagates to a round-point circle`() {
         val root = parseSvg(ROOT_FILL_ROUND_POINT_SVG)
         val shape = root.children.single() as ShapeNode
         assertTrue(shape.shape is RoundPoint)
-        assertEquals(ShapeColor.rgb(0xFF, 0x00, 0x00), shape.style.fill)
+        assertEquals(Color.rgb(0xFF, 0x00, 0x00), shape.style.fill)
     }
 
     @Test fun `root stroke and stroke-width propagate to a tagged line`() {
         val root = parseSvg(ROOT_STROKE_LINE_SVG)
         val shape = root.children.single() as ShapeNode
-        assertEquals(ShapeColor.rgb(0x00, 0x00, 0xFF), shape.style.stroke)
+        assertEquals(Color.rgb(0x00, 0x00, 0xFF), shape.style.stroke)
         assertEquals(3.0, shape.style.strokeWidth)
     }
 
     @Test fun `root stroke and stroke-width propagate to a bare circle`() {
         val root = parseSvg(ROOT_STROKE_CIRCLE_SVG)
         val shape = root.children.single() as ShapeNode
-        assertEquals(ShapeColor.rgb(0x00, 0x00, 0xFF), shape.style.stroke)
+        assertEquals(Color.rgb(0x00, 0x00, 0xFF), shape.style.stroke)
         assertEquals(3.0, shape.style.strokeWidth)
     }
 
@@ -345,7 +369,7 @@ class ParseSvgTest {
         val root = parseSvg(ROOT_FILL_SHAPE_OVERRIDE_SVG)
         val shape = root.children.single() as ShapeNode
         // Own fill green wins over root fill red.
-        assertEquals(ShapeColor.rgb(0x00, 0xFF, 0x00), shape.style.fill)
+        assertEquals(Color.rgb(0x00, 0xFF, 0x00), shape.style.fill)
     }
 
     @Test fun `root fill cascades into a bare leading full-bleed rect`() {
@@ -354,7 +378,7 @@ class ParseSvgTest {
         val root = parseSvg(ROOT_FILL_LEADING_BARE_RECT_SVG)
         val shape = root.children.single() as ShapeNode
         assertTrue(shape.shape is Polygon)
-        assertEquals(ShapeColor.rgb(0xFF, 0x00, 0x00), shape.style.fill)
+        assertEquals(Color.rgb(0xFF, 0x00, 0x00), shape.style.fill)
     }
 
     /* DIPOLES */
@@ -366,7 +390,7 @@ class ParseSvgTest {
         val shape = root.children.single() as ShapeNode
         assertEquals(expected, shape.shape)
         // Style takes the first child's style: fill defaults to SVG black, size = 2·r = 8.
-        assertEquals(pointStyle(ShapeColor.BLACK), shape.style)
+        assertEquals(pointStyle(Color.BLACK), shape.style)
     }
 
     @Test fun `dipole without the chrome line still parses`() {
@@ -459,19 +483,19 @@ class ParseSvgTest {
         val root = parseSvg(GROUP_FILL_CASCADE_SVG)
         val nested = root.children.single() as GroupNode
         val circle = nested.children.single() as ShapeNode
-        assertEquals(ShapeColor.rgb(0xFF, 0x00, 0x00), circle.style.fill)
+        assertEquals(Color.rgb(0xFF, 0x00, 0x00), circle.style.fill)
     }
 
     @Test fun `child own-fill overrides group fill`() {
         val root = parseSvg(GROUP_FILL_OVERRIDDEN_BY_CHILD_SVG)
         val circle = (root.children.single() as GroupNode).children.single() as ShapeNode
-        assertEquals(ShapeColor.rgb(0x00, 0xFF, 0x00), circle.style.fill)
+        assertEquals(Color.rgb(0x00, 0xFF, 0x00), circle.style.fill)
     }
 
     @Test fun `group stroke and stroke-width cascade into a tagged line`() {
         val root = parseSvg(GROUP_STROKE_CASCADE_SVG)
         val line = (root.children.single() as GroupNode).children.single() as ShapeNode
-        assertEquals(ShapeColor.rgb(0x00, 0x00, 0xFF), line.style.stroke)
+        assertEquals(Color.rgb(0x00, 0x00, 0xFF), line.style.stroke)
         assertEquals(3.0, line.style.strokeWidth)
     }
 
@@ -480,7 +504,7 @@ class ParseSvgTest {
         val outer = root.children.single() as GroupNode
         val inner = outer.children.single() as GroupNode
         val circle = inner.children.single() as ShapeNode
-        assertEquals(ShapeColor.rgb(0xFF, 0x00, 0x00), circle.style.fill)
+        assertEquals(Color.rgb(0xFF, 0x00, 0x00), circle.style.fill)
     }
 
     @Test fun `inner group fill overrides outer group fill for the inner subtree`() {
@@ -488,7 +512,7 @@ class ParseSvgTest {
         val outer = root.children.single() as GroupNode
         val inner = outer.children.single() as GroupNode
         val circle = inner.children.single() as ShapeNode
-        assertEquals(ShapeColor.rgb(0x00, 0xFF, 0x00), circle.style.fill)
+        assertEquals(Color.rgb(0x00, 0xFF, 0x00), circle.style.fill)
     }
 
     @Test fun `dipole carrier fill cascades into its round-point children`() {
@@ -497,15 +521,15 @@ class ParseSvgTest {
         val root = parseSvg(DIPOLE_GROUP_FILL_CASCADE_SVG)
         val shape = root.children.single() as ShapeNode
         assertTrue(shape.shape is Dipole)
-        assertEquals(ShapeColor.rgb(0xFF, 0x00, 0x00), shape.style.fill)
+        assertEquals(Color.rgb(0xFF, 0x00, 0x00), shape.style.fill)
     }
 
     @Test fun `full-bleed rect with stroke=none is a strokeless rectangle Polygon`() {
-        // `stroke="none"` canonicalizes to ShapeColor.NONE on the rectangle Polygon's style.
+        // `stroke="none"` canonicalizes to Color.NONE on the rectangle Polygon's style.
         val root = parseSvg(LEADING_FULL_BLEED_RECT_STROKE_NONE_SVG)
         val shape = root.children.single() as ShapeNode
         assertTrue(shape.shape is Polygon)
-        assertEquals(ShapeColor.NONE, shape.style.stroke)
+        assertEquals(Color.NONE, shape.style.stroke)
     }
 
     @Test fun `designer-authored g attributes are silently dropped on parse`() {

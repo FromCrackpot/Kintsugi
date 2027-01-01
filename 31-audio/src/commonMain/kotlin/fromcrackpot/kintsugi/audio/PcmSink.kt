@@ -6,6 +6,7 @@ package fromcrackpot.kintsugi.audio
  *
  * - Not thread-safe: call every member, and those of its clips and voices, from one thread.
  * - After [close], [load] and [Clip.play] throw; [Voice.stop] stays harmless.
+ * - On iOS, a call or an output change may cut the playing voices. Plays during a call can be heard.
  */
 public interface PcmSink : AutoCloseable {
     /**

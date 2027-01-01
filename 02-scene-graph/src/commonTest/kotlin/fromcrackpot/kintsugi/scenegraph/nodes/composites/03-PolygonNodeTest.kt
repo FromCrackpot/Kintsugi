@@ -4,7 +4,7 @@ import fromcrackpot.kintsugi.cga.d2.operations.constraints.coerceOut
 import fromcrackpot.kintsugi.cga.d2.shapes.composites.Polygon
 import fromcrackpot.kintsugi.cga.d2.shapes.composites.unaryMinus
 import fromcrackpot.kintsugi.cga.d2.shapes.primitives.FlatPoint
-import fromcrackpot.kintsugi.scenegraph.style.ShapeColor
+import fromcrackpot.kintsugi.scenegraph.style.Color
 import fromcrackpot.kintsugi.scenegraph.style.ShapeStyle
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -12,7 +12,7 @@ import kotlin.test.assertSame
 
 class PolygonNodeTest {
 
-    private val style = ShapeStyle.POLYGON.copy(fill = ShapeColor.GREEN)
+    private val style = ShapeStyle.POLYGON.copy(fill = Color.GREEN)
     private val box = Polygon.Rectangle(FlatPoint(0.0, 0.0), FlatPoint(10.0, 10.0))
     private val wall = -box
 

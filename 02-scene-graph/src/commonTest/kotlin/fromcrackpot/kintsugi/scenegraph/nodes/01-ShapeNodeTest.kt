@@ -14,7 +14,7 @@ import fromcrackpot.kintsugi.scenegraph.nodes.primitives.DipoleNode
 import fromcrackpot.kintsugi.scenegraph.nodes.primitives.FlatPointNode
 import fromcrackpot.kintsugi.scenegraph.nodes.primitives.LineNode
 import fromcrackpot.kintsugi.scenegraph.nodes.primitives.RoundPointNode
-import fromcrackpot.kintsugi.scenegraph.style.ShapeColor
+import fromcrackpot.kintsugi.scenegraph.style.Color
 import fromcrackpot.kintsugi.scenegraph.style.ShapeStyle
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -54,7 +54,7 @@ class ShapeNodeTest {
     /* EXPLICIT OVERRIDE */
 
     @Test fun `explicit style overrides constructor default`() {
-        val custom = ShapeStyle(fill = ShapeColor.rgb(0xFF, 0, 0))
+        val custom = ShapeStyle(fill = Color.rgb(0xFF, 0, 0))
         assertEquals(custom, FlatPointNode(FlatPoint(0.0, 0.0), style = custom).style)
     }
 

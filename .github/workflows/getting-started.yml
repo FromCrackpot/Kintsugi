@@ -1,0 +1,36 @@
+name: Getting started
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  getting-started:
+    if: github.repository == 'FromCrackpot/Kintsugi'
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.machine }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: Linux, machine: ubuntu-latest }
+          - { name: Windows, machine: windows-latest }
+          - { name: Mac, machine: xcode-27 }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Use JDK 25 and an empty Gradle cache
+        run: |
+          echo "JAVA_HOME=${JAVA_HOME_25_X64:-$JAVA_HOME_25_arm64}" >> "$GITHUB_ENV"
+          echo "GRADLE_USER_HOME=$RUNNER_TEMP/gradle-home" >> "$GITHUB_ENV"
+      - name: Build the tutorial's project from the published files
+        run: bash .github/getting-started.sh "${GITHUB_REF_NAME#v}"

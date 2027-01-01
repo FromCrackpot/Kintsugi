@@ -28,6 +28,7 @@ private class SoundProbe : World(SceneBounds(-1.0, -1.0, 2.0, 2.0)) {
 private class FakeSink(val failingLoad: Boolean = false, val failingPlay: Boolean = false) : PcmSink {
     val loads = mutableListOf<Pcm>()
     val plays = mutableListOf<Pcm>()
+    val stops = mutableListOf<Pcm>()
     var closed = false
 
     override fun load(pcm: Pcm): Clip {
@@ -37,7 +38,7 @@ private class FakeSink(val failingLoad: Boolean = false, val failingPlay: Boolea
             override fun play(gain: Double, loop: Boolean): Voice {
                 plays += pcm
                 check(!failingPlay) { "player failed" }
-                return Voice {}
+                return Voice { stops += pcm }
             }
         }
     }
@@ -150,6 +151,34 @@ class SoundTest {
         assertTrue(sink.closed)
         assertEquals(listOf(BEEP.pcm), sink.plays)
         assertEquals(1, opens)
+    }
+
+    @Test
+    fun `a muted speaker opens nothing and never makes up for the sounds it skipped`() {
+        var opens = 0
+        val sink = FakeSink()
+        val speaker = Speaker { opens++; sink }
+        speaker.muted = true
+        speaker.play(listOf(BEEP))
+        assertEquals(0, opens)
+        speaker.muted = false
+        assertEquals(0, opens)
+        speaker.play(listOf(BOOP))
+        assertEquals(listOf(BOOP.pcm), sink.plays)
+    }
+
+    @Test
+    fun `muting stops the playing sounds once and keeps their uploads`() {
+        val sink = FakeSink()
+        val speaker = Speaker { sink }
+        speaker.play(listOf(BEEP, BOOP))
+        speaker.muted = true
+        assertEquals(listOf(BEEP.pcm, BOOP.pcm), sink.stops)
+        speaker.muted = false
+        speaker.play(listOf(BEEP))
+        speaker.muted = true
+        assertEquals(listOf(BEEP.pcm, BOOP.pcm, BEEP.pcm), sink.stops)
+        assertEquals(2, sink.loads.size)
     }
 
     @Test

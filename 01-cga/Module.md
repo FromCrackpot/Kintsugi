@@ -191,21 +191,23 @@ precision. The segment-bounded meets return `null` on a miss.
 ## The `dot` family
 
 Every `dot` function returns a raw `Double` and serves one purpose at the call site: incidence and
-signed distance/power probing. One rule covers all seven pairings:
+signed distance/power probing. One rule covers every pairing:
 
 - a flat point enters through its round representative;
 - same-grade operands take the strict inner product under the conformal metric 𝐆;
 - a point against a grade-3 object takes the scalar antiwedge pairing.
 
-Those are the only pairings the algebra gives a canonical scalar, and exactly the family's
-coverage. The metric is the null pairing `e3·e4 = −1`, so `A dot A = −radius²` for every round or
-flat element.
+The metric is the null pairing `e3·e4 = −1`, so `A dot A = −radius²` for every round or flat
+element.
 
 | Pairing | Value for finite operands |
 |---------|---------------------------|
-| `RoundPoint dot RoundPoint`<br>`FlatPoint dot FlatPoint` | `−½·d²` for points `d` apart |
+| `RoundPoint dot RoundPoint`<br>`FlatPoint dot FlatPoint`<br>`FlatPoint dot RoundPoint`<br>`RoundPoint dot FlatPoint` | `−½·d²` for points `d` apart |
 | `FlatPoint dot Line`<br>`RoundPoint dot Line` | `0` when the point lies on the line; the signed Euclidean distance otherwise |
 | `FlatPoint dot Circle`<br>`RoundPoint dot Circle` | `½·(r² − d²)` against a classic circle: positive inside, zero on, negative outside |
+| `Line dot Line` | minus the cosine of the angle between the normals, zero exactly on perpendicular lines |
+| `Line dot Circle`<br>`Circle dot Line` | minus the signed distance from a classic circle's center to the line, zero exactly when the line runs through the center |
+| `Dipole dot Dipole` | `−r²` for a dipole with itself; zero when a circle through one dipole's endpoints swaps the other's under inversion |
 | `Circle dot Circle` | `½·(d² − r₁² − r₂²)` for two classic circles, zero exactly on orthogonal circles |
 
 The circle identities take `r²` signed, so they extend to imaginary circles: an imaginary classic
@@ -213,7 +215,7 @@ circle probes negative everywhere. An inside-out circle negates every component,
 against one negates. At-infinity operands reduce the bilinear form to a directional pairing with
 no distance reading.
 
-The two same-grade rows are duals. A `RoundPoint`'s right dual is the circle centered on it, its
+`RoundPoint dot RoundPoint` and `Circle dot Circle` are duals. A `RoundPoint`'s right dual is the circle centered on it, its
 squared radius negated. `p dot q` equals minus the `Circle dot Circle` of the two points' duals. For
 plain points, `−½·d²` becomes the `½·d²` of two zero-radius circles.
 
@@ -234,7 +236,8 @@ result.
 Joins of round operands are dual to meets. `(a join b)^★` equals `a^★ meet b^★`, the meet of the
 operands' right duals. A `RoundPoint`'s dual is the circle centered on it, its squared radius
 negated. A `RoundDirection`'s dual is the line it places. A `Dipole`'s dual is another dipole. So
-`Circle meet Circle` is the dual of `RoundPoint join RoundPoint`. `Line meet Line`,
+`Circle meet Circle` is the dual of `RoundPoint join RoundPoint`, and `Circle meet Dipole` the
+dual of `Dipole join RoundPoint`. `Line meet Line`,
 `Line meet Circle` and `Line meet Dipole` are the duals of joins with directions. A point result
 agrees up to orientation only, since a point stores none.
 
@@ -257,7 +260,9 @@ family gives the law.
 | `Line meet Line` | the `FlatPoint` where the lines cross; at infinity when parallel |
 | `Line meet Circle`<br>`Circle meet Line` | the `Dipole` of the two crossing points, imaginary on a miss |
 | `Circle meet Circle` | the `Dipole` of the two crossing points, imaginary when the circles don't touch |
-| `Line meet Dipole` | the `RoundPoint` where the line crosses the dipole's carrier |
+| `Line meet Dipole`<br>`Dipole meet Line` | the `RoundPoint` where the line crosses the dipole's carrier |
+| `Circle meet Dipole`<br>`Dipole meet Circle` | the center of the circle crossing the circle at right angles and swapping the dipole's endpoints under inversion, squared radius negated |
+| `Circle meet FlatPoint`<br>`FlatPoint meet Circle` | the flat point's position, sized by the circle's squared radius minus the squared distance to its center |
 | `Line meet Segment`<br>`Segment meet Line` | the crossing `RoundPoint`, or `null` when it misses the segment |
 | `Segment meet Segment` | the crossing `RoundPoint`, or `null` when it misses either segment |
 
@@ -269,6 +274,8 @@ Degenerate inputs:
 - Concentric circles meet in an at-infinity `Dipole`.
 - Coincident circles, or an all-zero line against a circle, collapse and throw
   `DegenerateDipoleException`.
+- A circle through both of a dipole's endpoints meets it in the all-zero `RoundPoint`. A circle
+  whose center is equidistant from the endpoints meets it at infinity.
 
 ## The `contract` family
 

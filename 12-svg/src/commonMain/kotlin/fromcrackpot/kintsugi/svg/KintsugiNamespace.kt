@@ -6,6 +6,9 @@ import nl.adaptivity.xmlutil.XmlWriter
 /** SVG default namespace. */
 internal const val SVG_NS = "http://www.w3.org/2000/svg"
 
+/** The namespace the reserved `xml:` prefix is bound to. */
+internal const val XML_NS = "http://www.w3.org/XML/1998/namespace"
+
 /**
  * Kintsugi sidecar namespace, declared once as `xmlns:k` on the `<svg>` root.
  * It's an identifier, not a locator, so it need not resolve. The `/v1` suffix leaves

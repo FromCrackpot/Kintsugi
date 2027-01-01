@@ -49,6 +49,48 @@ internal const val IMAGINARY_ROUND_POINT_SVG = """<?xml version="1.0" encoding="
 </svg>
 """
 
+/**
+ * Sized round point in the carrier form, at CGA (10, 5) with radius² = 9. The carrier holds the fill
+ * and a tag; the child holds its own tag. The untagged disc is chrome.
+ */
+internal const val SIZED_ROUND_POINT_CARRIER_SVG = """<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:k="https://fromcrackpot.com/ns/kintsugi/svg/v1" viewBox="0 0 100 100">
+  <g k:type="round-point" fill="#00ff00" k:tags="carrier">
+    <circle cx="60" cy="45" r="3" fill="#ff0000" fill-opacity="0.25"/>
+    <circle k:type="round-point" cx="60" cy="45" r="4" k:aw="67" k:tags="point"/>
+  </g>
+</svg>
+"""
+
+/** Round-point carrier holding only its disc. */
+internal const val ROUND_POINT_CARRIER_NO_POINT_SVG = """<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:k="https://fromcrackpot.com/ns/kintsugi/svg/v1" viewBox="0 0 100 100">
+  <g k:type="round-point">
+    <circle cx="60" cy="45" r="3" fill="#00ff00" fill-opacity="0.25"/>
+  </g>
+</svg>
+"""
+
+/** Round-point carrier holding two points. */
+internal const val ROUND_POINT_CARRIER_TWO_POINTS_SVG = """<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:k="https://fromcrackpot.com/ns/kintsugi/svg/v1" viewBox="0 0 100 100">
+  <g k:type="round-point">
+    <circle k:type="round-point" cx="60" cy="45" r="4" k:aw="67"/>
+    <circle k:type="round-point" cx="40" cy="45" r="4" k:aw="67"/>
+  </g>
+</svg>
+"""
+
+/** Round-point carrier with a <line> child. */
+internal const val ROUND_POINT_CARRIER_LINE_CHILD_SVG = """<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:k="https://fromcrackpot.com/ns/kintsugi/svg/v1" viewBox="0 0 100 100">
+  <g k:type="round-point">
+    <circle k:type="round-point" cx="60" cy="45" r="4" k:aw="67"/>
+    <line x1="0" y1="0" x2="10" y2="10"/>
+  </g>
+</svg>
+"""
+
 internal const val MIXED_POINTS_SVG = """<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:k="https://fromcrackpot.com/ns/kintsugi/svg/v1" viewBox="0 0 200 100">
   <rect k:type="flat-point" x="-4" y="-4" width="8" height="8"/>
@@ -417,7 +459,7 @@ internal const val FILL_HEX8_SVG = """<?xml version="1.0" encoding="UTF-8"?>
 </svg>
 """
 
-/** Zero-alpha color. It should canonicalize to ShapeColor.NONE on parse and "none" on serialize. */
+/** Zero-alpha color. It should canonicalize to Color.NONE on parse and "none" on serialize. */
 internal const val FILL_HEX8_ZERO_ALPHA_SVG = """<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:k="https://fromcrackpot.com/ns/kintsugi/svg/v1" viewBox="0 0 100 100">
   <rect k:type="flat-point" x="46" y="46" width="8" height="8" fill="#12345600"/>
@@ -742,7 +784,7 @@ internal const val DIPOLE_GROUP_FILL_CASCADE_SVG = """<?xml version="1.0" encodi
 </svg>
 """
 
-/** Full-bleed rect with explicit `stroke="none"`: a strokeless Rectangle (`none` canonicalizes to ShapeColor.NONE). */
+/** Full-bleed rect with explicit `stroke="none"`: a strokeless Rectangle (`none` canonicalizes to Color.NONE). */
 internal const val LEADING_FULL_BLEED_RECT_STROKE_NONE_SVG = """<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:k="https://fromcrackpot.com/ns/kintsugi/svg/v1" viewBox="0 0 100 100">
   <rect x="0" y="0" width="100" height="100" fill="#000000" stroke="none"/>

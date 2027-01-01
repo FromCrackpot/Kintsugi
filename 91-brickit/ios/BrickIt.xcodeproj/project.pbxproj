@@ -1,0 +1,232 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		B21C00000000000000000005 /* KotlinFramework.c in Sources */ = {isa = PBXBuildFile; fileRef = B21C00000000000000000004 /* KotlinFramework.c */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		B21C00000000000000000001 /* BrickIt.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = BrickIt.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		B21C00000000000000000002 /* Config.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Config.xcconfig; sourceTree = "<group>"; };
+		B21C00000000000000000003 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		B21C00000000000000000004 /* KotlinFramework.c */ = {isa = PBXFileReference; explicitFileType = sourcecode.c.c; path = KotlinFramework.c; sourceTree = DERIVED_FILE_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedRootGroup section */
+		B21C00000000000000000010 /* BrickIt */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = BrickIt;
+			sourceTree = "<group>";
+		};
+/* End PBXFileSystemSynchronizedRootGroup section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		B21C00000000000000000020 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		B21C00000000000000000030 = {
+			isa = PBXGroup;
+			children = (
+				B21C00000000000000000010 /* BrickIt */,
+				B21C00000000000000000002 /* Config.xcconfig */,
+				B21C00000000000000000003 /* Info.plist */,
+				B21C00000000000000000004 /* KotlinFramework.c */,
+				B21C00000000000000000031 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		B21C00000000000000000031 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				B21C00000000000000000001 /* BrickIt.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		B21C00000000000000000040 /* BrickIt */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = B21C00000000000000000050 /* Build configuration list for PBXNativeTarget "BrickIt" */;
+			buildPhases = (
+				B21C00000000000000000021 /* Build Kotlin framework */,
+				B21C00000000000000000022 /* Sources */,
+				B21C00000000000000000020 /* Frameworks */,
+				B21C00000000000000000023 /* Resources */,
+				B21C00000000000000000024 /* Stamp version */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				B21C00000000000000000010 /* BrickIt */,
+			);
+			name = BrickIt;
+			productName = BrickIt;
+			productReference = B21C00000000000000000001 /* BrickIt.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		B21C00000000000000000060 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 2730;
+				LastUpgradeCheck = 2730;
+				TargetAttributes = {
+					B21C00000000000000000040 = {
+						CreatedOnToolsVersion = 27.3;
+					};
+				};
+			};
+			buildConfigurationList = B21C00000000000000000051 /* Build configuration list for PBXProject "BrickIt" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = B21C00000000000000000030;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = B21C00000000000000000031 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				B21C00000000000000000040 /* BrickIt */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		B21C00000000000000000023 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXShellScriptBuildPhase section */
+		B21C00000000000000000021 /* Build Kotlin framework */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+			);
+			name = "Build Kotlin framework";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+				"$(DERIVED_FILE_DIR)/KotlinFramework.c",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "if [ \"YES\" = \"$OVERRIDE_KOTLIN_BUILD_IDE_SUPPORTED\" ]; then\n  echo \"Skipping Gradle: the IDE has already built the framework\"\nelse\n  JAVA_HOME=$(/usr/libexec/java_home -v 25) || exit 1\n  export JAVA_HOME\n  cd \"$SRCROOT/../..\" || exit 1\n  ./gradlew $KINTSUGI_GRADLE_ARGS :brickit:game:embedAndSignAppleFrameworkForXcode || exit 1\nfi\n\n# Xcode never relinks for a changed static framework, only for a changed source.\nhash=$(shasum -a 256 < \"$BUILT_PRODUCTS_DIR/BrickIt.framework/BrickIt\") || exit 1\nstamp=\"const char kotlinFramework[] = \\\"${hash%% *}\\\";\"\n[ \"$stamp\" = \"$(cat \"$SCRIPT_OUTPUT_FILE_0\" 2>/dev/null)\" ] || echo \"$stamp\" > \"$SCRIPT_OUTPUT_FILE_0\"\n";
+		};
+		B21C00000000000000000024 /* Stamp version */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+				"$(TARGET_BUILD_DIR)/$(INFOPLIST_PATH)",
+			);
+			name = "Stamp version";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "version=$(sed -n 's/^version=//p' \"$SRCROOT/../../gradle.properties\")\nversion=${version%%-*}\nIFS=. read -r major minor patch <<EOF\n$version\nEOF\n/usr/libexec/PlistBuddy \\\n  -c \"Set :CFBundleShortVersionString $version\" \\\n  -c \"Set :CFBundleVersion $((major * 10000 + minor * 100 + patch))\" \\\n  \"$TARGET_BUILD_DIR/$INFOPLIST_PATH\"\n";
+		};
+/* End PBXShellScriptBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		B21C00000000000000000022 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B21C00000000000000000005 /* KotlinFramework.c in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		B21C00000000000000000070 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = B21C00000000000000000002 /* Config.xcconfig */;
+			buildSettings = {
+			};
+			name = Debug;
+		};
+		B21C00000000000000000071 /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = B21C00000000000000000002 /* Config.xcconfig */;
+			buildSettings = {
+			};
+			name = Release;
+		};
+		B21C00000000000000000072 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+			};
+			name = Debug;
+		};
+		B21C00000000000000000073 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		B21C00000000000000000050 /* Build configuration list for PBXNativeTarget "BrickIt" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				B21C00000000000000000072 /* Debug */,
+				B21C00000000000000000073 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		B21C00000000000000000051 /* Build configuration list for PBXProject "BrickIt" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				B21C00000000000000000070 /* Debug */,
+				B21C00000000000000000071 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = B21C00000000000000000060 /* Project object */;
+}

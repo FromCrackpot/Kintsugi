@@ -10,7 +10,7 @@ import fromcrackpot.kintsugi.scenegraph.nodes.*
 import fromcrackpot.kintsugi.scenegraph.nodes.GroupNode
 import fromcrackpot.kintsugi.scenegraph.nodes.composites.*
 import fromcrackpot.kintsugi.scenegraph.nodes.primitives.*
-import fromcrackpot.kintsugi.scenegraph.style.ShapeColor
+import fromcrackpot.kintsugi.scenegraph.style.Color
 import fromcrackpot.kintsugi.scenegraph.style.ShapeDash
 import fromcrackpot.kintsugi.scenegraph.style.ShapeStrokeCap
 import fromcrackpot.kintsugi.scenegraph.style.ShapeStyle
@@ -57,16 +57,63 @@ class SerializeSvgTest {
         )
     }
 
-    @Test fun `non-null round point emits k aw`() {
+    @Test fun `sized round point emits the carrier form - disc then marker with k aw`() {
         val out = serializeSvg(
             GroupNode(
                 bounds = SceneBounds(0.0, 0.0, 100.0, 100.0),
-                children = listOf(RoundPointNode(RoundPoint(10.0, 5.0, 1.0, 67.0), ShapeStyle(fill = ShapeColor.GREEN, size = 8.0))),
+                children = listOf(RoundPointNode(RoundPoint(10.0, 5.0, 1.0, 67.0), ShapeStyle(fill = Color.GREEN, size = 8.0))),
             )
         ).normalizeXml()
-        // CGA (10,5) → SVG (60,45); radius² = 9 (non-null) → k:aw="67".
+        // CGA (10,5) → SVG (60,45); radius² = 9 → k:aw="67", disc r = 3 at RoundPointChrome.DISC_OPACITY.
         assertEquals(
-            svg("0 0 100 100", """<circle k:type="round-point" cx="60" cy="45" r="4" k:aw="67" fill="#00ff00"/>"""),
+            svg(
+                "0 0 100 100",
+                """<g k:type="round-point">""" +
+                    """<circle cx="60" cy="45" r="3" fill="#00ff00" fill-opacity="0.25"/>""" +
+                    """<circle k:type="round-point" cx="60" cy="45" r="4" k:aw="67" fill="#00ff00"/>""" +
+                    """</g>""",
+            ),
+            out,
+        )
+    }
+
+    @Test fun `imaginary round point emits the carrier form - disc then ring`() {
+        val out = serializeSvg(
+            GroupNode(
+                bounds = SceneBounds(0.0, 0.0, 100.0, 100.0),
+                children = listOf(
+                    RoundPointNode(
+                        RoundPoint(10.0, 5.0, 1.0, 60.5),
+                        ShapeStyle(fill = Color.GREEN, size = 8.0),
+                        setOf("spark"),
+                    ),
+                ),
+            )
+        ).normalizeXml()
+        // radius² = −4 → disc r = 2. Tags stay on the marker element.
+        assertEquals(
+            svg(
+                "0 0 100 100",
+                """<g k:type="round-point">""" +
+                    """<circle cx="60" cy="45" r="2" fill="#00ff00" fill-opacity="0.25"/>""" +
+                    """<circle k:type="round-point" cx="60" cy="45" r="4" k:aw="60.5" fill="#00ff00" """ +
+                    """fill-opacity="0" stroke="#00ff00" stroke-width="2" stroke-dasharray="4 2" """ +
+                    """k:chrome="fill-opacity stroke stroke-width stroke-dasharray" k:tags="spark"/>""" +
+                    """</g>""",
+            ),
+            out,
+        )
+    }
+
+    @Test fun `plain round point stays a bare circle`() {
+        val out = serializeSvg(
+            GroupNode(
+                bounds = SceneBounds(0.0, 0.0, 100.0, 100.0),
+                children = listOf(RoundPointNode(RoundPoint(10.0, 5.0), ShapeStyle(fill = Color.GREEN, size = 8.0))),
+            )
+        ).normalizeXml()
+        assertEquals(
+            svg("0 0 100 100", """<circle k:type="round-point" cx="60" cy="45" r="4" k:aw="62.5" fill="#00ff00"/>"""),
             out,
         )
     }
@@ -149,11 +196,11 @@ class SerializeSvgTest {
         assertTrue(out.contains("""fill="#000000""""), "actual:\n$out")
     }
 
-    @Test fun `explicit ShapeColor NONE fill serialises as fill='none'`() {
+    @Test fun `explicit Color NONE fill serialises as fill='none'`() {
         val out = serializeSvg(
             GroupNode(
                 bounds = SceneBounds(0.0, 0.0, 100.0, 100.0),
-                children = listOf(FlatPointNode(FlatPoint(0.0, 0.0), ShapeStyle(fill = ShapeColor.NONE, size = 8.0))),
+                children = listOf(FlatPointNode(FlatPoint(0.0, 0.0), ShapeStyle(fill = Color.NONE, size = 8.0))),
             )
         ).normalizeXml()
         assertTrue(out.contains("""fill="none""""), "actual:\n$out")
@@ -163,7 +210,7 @@ class SerializeSvgTest {
         val out = serializeSvg(
             GroupNode(
                 bounds = SceneBounds(0.0, 0.0, 100.0, 100.0),
-                children = listOf(FlatPointNode(FlatPoint(0.0, 0.0), ShapeStyle(fill = ShapeColor.rgb(0xFF, 0x00, 0x00), size = 8.0))),
+                children = listOf(FlatPointNode(FlatPoint(0.0, 0.0), ShapeStyle(fill = Color.rgb(0xFF, 0x00, 0x00), size = 8.0))),
             )
         ).normalizeXml()
         assertTrue(out.contains("""fill="#ff0000""""), "actual:\n$out")
@@ -173,7 +220,7 @@ class SerializeSvgTest {
         val out = serializeSvg(
             GroupNode(
                 bounds = SceneBounds(0.0, 0.0, 100.0, 100.0),
-                children = listOf(FlatPointNode(FlatPoint(0.0, 0.0), ShapeStyle(fill = ShapeColor.rgb(0x11, 0x22, 0x33, 0x44), size = 8.0))),
+                children = listOf(FlatPointNode(FlatPoint(0.0, 0.0), ShapeStyle(fill = Color.rgb(0x11, 0x22, 0x33, 0x44), size = 8.0))),
             )
         ).normalizeXml()
         assertTrue(out.contains("""fill="#11223344""""), "actual:\n$out")
@@ -183,10 +230,10 @@ class SerializeSvgTest {
         val out = serializeSvg(
             GroupNode(
                 bounds = SceneBounds(0.0, 0.0, 100.0, 100.0),
-                children = listOf(FlatPointNode(FlatPoint(0.0, 0.0), ShapeStyle(fill = ShapeColor.rgb(0x12, 0x34, 0x56, 0x00), size = 8.0))),
+                children = listOf(FlatPointNode(FlatPoint(0.0, 0.0), ShapeStyle(fill = Color.rgb(0x12, 0x34, 0x56, 0x00), size = 8.0))),
             )
         ).normalizeXml()
-        // #12345600 has alpha=0, so it collapses to ShapeColor.NONE, which formats as "none".
+        // #12345600 has alpha=0, so it collapses to Color.NONE, which formats as "none".
         assertTrue(out.contains("""fill="none""""), "actual:\n$out")
         assertTrue(!out.contains("12345600"), "actual:\n$out")
     }
@@ -215,8 +262,8 @@ class SerializeSvgTest {
                     CircleNode(
                         Circle(0.0, 0.0, 10.0),
                         ShapeStyle(
-                            fill = ShapeColor.rgb(0xFF, 0x00, 0x00),
-                            stroke = ShapeColor.rgb(0x00, 0x00, 0xFF),
+                            fill = Color.rgb(0xFF, 0x00, 0x00),
+                            stroke = Color.rgb(0x00, 0x00, 0xFF),
                             strokeWidth = 2.0,
                         ),
                     ),
@@ -289,7 +336,7 @@ class SerializeSvgTest {
                 children = listOf(
                     LineNode(
                         Line(0.0, 1.0, 0.0), // y = 0
-                        ShapeStyle(stroke = ShapeColor.rgb(0xFF, 0x00, 0x00), strokeWidth = 2.0),
+                        ShapeStyle(stroke = Color.rgb(0xFF, 0x00, 0x00), strokeWidth = 2.0),
                     ),
                 ),
             )
@@ -309,7 +356,7 @@ class SerializeSvgTest {
                 children = listOf(
                     SegmentNode(
                         Segment(FlatPoint(-30.0, 30.0), FlatPoint(30.0, -30.0)),
-                        ShapeStyle(stroke = ShapeColor.rgb(0xFF, 0x00, 0x00), strokeWidth = 2.0),
+                        ShapeStyle(stroke = Color.rgb(0xFF, 0x00, 0x00), strokeWidth = 2.0),
                     ),
                 ),
             )
@@ -347,7 +394,7 @@ class SerializeSvgTest {
                 children = listOf(
                     SegmentNode(
                         Segment(FlatPoint(-30.0, 30.0), FlatPoint(30.0, -30.0)),
-                        ShapeStyle(stroke = ShapeColor.rgb(0xFF, 0x00, 0x00), strokeWidth = 2.0, strokeCap = ShapeStrokeCap.ROUND),
+                        ShapeStyle(stroke = Color.rgb(0xFF, 0x00, 0x00), strokeWidth = 2.0, strokeCap = ShapeStrokeCap.ROUND),
                     ),
                 ),
             )
@@ -369,7 +416,7 @@ class SerializeSvgTest {
                 children = listOf(
                     SegmentNode(
                         Segment(FlatPoint(-30.0, 30.0), FlatPoint(30.0, -30.0)),
-                        ShapeStyle(stroke = ShapeColor.rgb(0xFF, 0x00, 0x00), strokeWidth = 2.0, strokeCap = ShapeStrokeCap.BUTT),
+                        ShapeStyle(stroke = Color.rgb(0xFF, 0x00, 0x00), strokeWidth = 2.0, strokeCap = ShapeStrokeCap.BUTT),
                     ),
                 ),
             )
@@ -431,7 +478,7 @@ class SerializeSvgTest {
         val out = serializeSvg(
             GroupNode(
                 bounds = SceneBounds(0.0, 0.0, 100.0, 100.0),
-                children = listOf(RoundPointNode(RoundPoint(0.0, 0.0), ShapeStyle(fill = ShapeColor.rgb(0, 0, 0xFF), size = 8.0))),
+                children = listOf(RoundPointNode(RoundPoint(0.0, 0.0), ShapeStyle(fill = Color.rgb(0, 0, 0xFF), size = 8.0))),
             )
         ).normalizeXml()
         // Canonical order: k:type cx cy r k:aw fill.

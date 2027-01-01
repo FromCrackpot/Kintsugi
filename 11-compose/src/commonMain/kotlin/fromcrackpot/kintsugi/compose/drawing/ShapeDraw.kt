@@ -32,11 +32,11 @@ internal fun DrawScope.cgaToCanvas(cgaX: Double, cgaY: Double): Offset =
     cgaToCanvas(cgaX, cgaY, size)
 
 /**
- * The one draw pass. It dispatches every shape through [drawShape] against the caller's
- * [worldBorder], built once per pass from the bounds (see `worldBorder` in `CoordinateMapping.kt`).
+ * Draws [nodes] in order through [drawShape], against the caller's [worldBorder], built once per
+ * pass from the bounds (see `worldBorder` in `CoordinateMapping.kt`).
  *
- * - `Scene` and `canvasToTrace` both route through here, so the trace tests exercise exactly what
- *   the composable draws. The two can't drift.
+ * - `canvasToTrace` routes through here and `Scene` through [drawNode]. Both end in [drawShape], so
+ *   the trace tests exercise exactly what the composable draws. The two can't drift.
  */
 internal fun DrawScope.drawShapes(nodes: List<ShapeNode>, worldBorder: Circle) {
     nodes.forEach { drawShape(it, worldBorder) }

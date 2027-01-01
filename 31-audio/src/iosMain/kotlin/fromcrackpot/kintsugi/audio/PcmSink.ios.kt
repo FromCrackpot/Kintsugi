@@ -28,12 +28,22 @@ private class IosPcmSink : PcmSink {
     private var plays = 0L
 
     init {
-        val session = AVAudioSession.sharedInstance()
-        session.setCategory(AVAudioSessionCategoryAmbient, null)
-        session.setActive(true, null)
+        AVAudioSession.sharedInstance().setCategory(AVAudioSessionCategoryAmbient, null)
         engine.mainMixerNode
+        check(start()) { "AVAudioEngine failed to start" }
+    }
+
+    private fun start(): Boolean {
+        AVAudioSession.sharedInstance().setActive(true, null)
         engine.prepare()
-        check(engine.startAndReturnError(null)) { "AVAudioEngine failed to start" }
+        return engine.startAndReturnError(null)
+    }
+
+    // iOS stops the engine on an output change or an interruption, and never restarts it.
+    private fun ensureRunning(): Boolean {
+        if (engine.running) return true
+        players.forEach { it.cut() }
+        return start()
     }
 
     override fun load(pcm: Pcm): Clip {
@@ -47,7 +57,7 @@ private class IosPcmSink : PcmSink {
         return Clip { gain, loop ->
             check(open) { "PcmSink is closed" }
             requireGain(gain)
-            player().start(buffer, gain.toFloat(), loop, ++plays)
+            if (ensureRunning()) player().start(buffer, gain.toFloat(), loop, ++plays) else Voice {}
         }
     }
 
@@ -66,7 +76,7 @@ private class IosPcmSink : PcmSink {
     override fun close() {
         if (!open) return
         open = false
-        players.forEach { it.node.stop() }
+        players.forEach { it.cut() }
         players.clear()
         engine.stop()
     }
@@ -85,11 +95,16 @@ private class Player(val node: AVAudioPlayerNode) {
         playing.store(order)
         node.volume = gain
         node.scheduleBuffer(buffer, null, if (loop) AVAudioPlayerNodeBufferLoops else 0uL) {
-            playing.compareAndSet(order, 0L)
+            val _ = playing.compareAndSet(order, 0L)
         }
         node.play()
         return Voice {
             if (playing.compareAndSet(order, 0L)) node.stop()
         }
+    }
+
+    fun cut() {
+        playing.store(0L)
+        node.stop()
     }
 }

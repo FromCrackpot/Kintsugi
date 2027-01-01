@@ -158,6 +158,25 @@ class FrameLoopTest {
         assertSame(world.marker, loop.root.children.single())
     }
 
+    @Test
+    fun `a frame tells whether it built or stepped the world - at rest included`() {
+        assertNull(loop.live)
+        at(0)
+        assertSame(world, loop.live)
+        assertTrue(loop.stepped, "the building frame")
+        at(10)
+        assertFalse(loop.stepped, "the anchoring frame")
+        at(30)
+        assertTrue(loop.stepped, "a world at rest still stepped")
+        loop.interrupt()
+        at(50)
+        assertFalse(loop.stepped, "an interrupted frame")
+        tap(RESTART)
+        at(70)
+        assertTrue(loop.stepped, "the restarting frame")
+        assertSame(world, loop.live, "the replacement is live")
+    }
+
     /* SOUND */
 
     @Test
@@ -217,6 +236,17 @@ class FrameLoopTest {
         tap(Key.Spacebar)
         at(40)
         assertEquals(0.01, seconds, 1e-12)
+    }
+
+    @Test
+    fun `resume ends an interruption without a press - and never catches up`() {
+        launch()
+        loop.interrupt()
+        at(5_000)
+        loop.resume()
+        at(5_010)
+        assertTrue(loop.stepped)
+        assertEquals(0.01, seconds, 1e-12, "the interrupted seconds are never simulated")
     }
 
     @Test

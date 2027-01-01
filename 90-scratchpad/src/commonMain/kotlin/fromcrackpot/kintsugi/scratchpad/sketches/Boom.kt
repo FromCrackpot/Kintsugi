@@ -13,7 +13,7 @@ import fromcrackpot.kintsugi.scenegraph.SceneBounds
 import fromcrackpot.kintsugi.scenegraph.nodes.GroupNode
 import fromcrackpot.kintsugi.scenegraph.nodes.backdrop
 import fromcrackpot.kintsugi.scenegraph.nodes.composites.PolygonNode
-import fromcrackpot.kintsugi.scenegraph.style.ShapeColor
+import fromcrackpot.kintsugi.scenegraph.style.Color
 import fromcrackpot.kintsugi.scenegraph.style.ShapeStyle
 import kotlin.math.exp
 
@@ -28,7 +28,7 @@ private const val DRAG = 1.0
 private const val ERODE_LENGTH = 40.0
 private const val MIN_TILE = 0.5
 
-private val TILE_STYLE = ShapeStyle.POLYGON.copy(fill = ShapeColor.rgb(255, 165, 0), stroke = ShapeColor.NONE)
+private val TILE_STYLE = ShapeStyle.POLYGON.copy(fill = Color.rgb(255, 165, 0), stroke = Color.NONE)
 
 private fun spread(t: Double): Double = 1 + BURST_RATE / DRAG * (1 - exp(-DRAG * t))
 

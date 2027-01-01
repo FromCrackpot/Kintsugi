@@ -2,8 +2,8 @@
 
 The authoritative rules for the `/v1` format implemented by `parseSvg`/`serializeSvg`.
 `CGA-SVG-MAP.md` (this dir) is the at-a-glance quick-reference — namespace, mapping table, one
-example per shape. Seven SVG elements carry eight CGA shapes plus `GroupNode` (six shape/group
-carriers plus the parse-only `<use>` reference).
+example per shape. Eight SVG elements carry eight CGA shapes, `TextNode` and `GroupNode` (seven
+shape/text/group carriers plus the parse-only `<use>` reference).
 
 ## Foundations
 
@@ -36,10 +36,11 @@ carriers plus the parse-only `<use>` reference).
   orientation) are persisted faithfully here: imaginary objects are first-class CGA data, and the
   data-loss decision is never the persistence layer's to make. What `:compose` draws, a saved
   document draws identically in any viewer: imaginary shapes are dashed, their point markers rings
-  (`ImaginaryChrome` in `:scene-graph`). The attributes that make it so are derived, never data,
+  (`ImaginaryChrome` in `:scene-graph`). One exception: the letter shapes of a `<text>`, and so its
+  exact width, come from each viewer's own sans-serif font. The attributes that make it so are derived, never data,
   and `k:chrome` says which (§`k:*` semantics).
 - **Single ordered child list.** Each parsed shape becomes a typed shape-node leaf with a fully concrete
-  style; nested bare `<g>` ↔ nested `GroupNode`. Source order across mixed shapes and groups is
+  style, each `<text>` a `TextNode`; nested bare `<g>` ↔ nested `GroupNode`. Source order across mixed shapes, texts and groups is
   preserved both ways (z-order is stable); the serializer walks the tree (never `flattenShapes`).
 - **No background concept.** A scene backdrop is an ordinary full-bleed rectangle `Polygon` first
   child, encoded/decoded like any other shape. Don't reintroduce geometry-keyed detection
@@ -47,7 +48,7 @@ carriers plus the parse-only `<use>` reference).
 
 ## Elements
 
-`<rect>`, `<circle>`, `<line>`, `<polygon>`, `<polyline>`, `<g>`, `<use>` are the supported
+`<rect>`, `<circle>`, `<line>`, `<polygon>`, `<polyline>`, `<text>`, `<g>`, `<use>` are the supported
 elements; any other raises `UnsupportedSvgElementException`. On every element, an *unknown*
 `k:type` warns and falls back to the untagged default reading.
 
@@ -80,7 +81,24 @@ elements; any other raises `UnsupportedSvgElementException`. On every element, a
 - **`<polyline>`** — `Polyline` (untagged only), mirroring `<polygon>` with the open chain's looser
   floor (≥ 2 pairs; first == last preserved as data). Honors `stroke-linecap` (open stroke); wraps
   `DegeneratePolylineException` as `MalformedPolylineException`.
-- **`<g>`** — `GroupNode` by default; **`Dipole`** when `k:type="dipole"`. The dipole carrier holds
+- **`<text>`** — `TextNode` (untagged only): one line of plain characters at one position, upright.
+  - **Position**: (`x`, `y`) is a point on the baseline, one number each, `0` when absent;
+    `text-anchor` says which part of the text sits on it (`start` → `LEFT`, `middle` → `CENTER`,
+    `end` → `RIGHT`; default `start`).
+  - **`font-size`** is a number of user units, an optional `px` suffix allowed. It is required, on the
+    element or an ancestor: the SVG default (`medium`) depends on the viewer.
+  - **`fill`** is the color. `stroke` and the dash pair are ignored, like `fill` on `<line>`.
+  - **White space** follows SVG: runs of spaces, tabs and line breaks collapse to one space and the
+    outer ones drop. `xml:space="preserve"`, read on the `<text>` itself, keeps every space and turns
+    each tab or line break into one. No-break spaces always stay.
+  - **Rejected** with `MalformedTextException`, because dropping them would draw something else than
+    viewers do: any child element (`<tspan>`, `<textPath>`, …), `dx`, `dy`, `rotate`, `textLength`,
+    `lengthAdjust`, `transform`, a coordinate list, a control character, a missing `font-size`.
+  - **The font is not data**: the parser ignores `font-family` and every other font property. The
+    writer always emits `font-family="sans-serif"`, since a viewer's own default is a serif font.
+  - A text is not a shape: it has no tags, and `k:tags` on it or on an ancestor doesn't reach it.
+- **`<g>`** — `GroupNode` by default; **`Dipole`** when `k:type="dipole"`; a sized **`RoundPoint`**
+  when `k:type="round-point"` (next bullet). The dipole carrier holds
   two `<circle k:type="round-point">` children (child order = orientation: first child is the left
   operand of `start ∧ end`) plus an inline dashed `<line>` visual chrome the parser **ignores
   entirely**. The Containers invariant `start ∧ end = D` makes the encoding canonical **including
@@ -94,6 +112,16 @@ elements; any other raises `UnsupportedSvgElementException`. On every element, a
   count: with it, exactly one round-point child; without it, exactly two. At-infinity endpoints
   skip+warn at serialize (can't encode as `<circle>`). Designer `<g>`
   attributes (`id`, `inkscape:*`) are silently dropped and never emitted.
+- **`<g k:type="round-point">`** — the carrier of a **sized** round point (radius² rounding off
+  zero at the `SCALE` quantum, real or imaginary). It holds exactly one `<circle
+  k:type="round-point">` child, the point, plus the disc `<circle>` visual chrome (§Styles, sized
+  round point), which the parser **ignores entirely**, like any other `<circle>` there. Another
+  child element, no round-point child or a second one raises `MalformedRoundPointException`. The
+  carrier overlays its presentation attributes and `k:tags` like a bare `<g>`: the point's `fill`
+  and dash fall back to it, and tags union. The writer puts everything on the round-point child,
+  so the carrier holds `k:type` alone. The form never changes the data: a bare sized `<circle
+  k:type="round-point">` loads the same point and re-saves in the carrier form, and a carrier
+  around a null point re-saves bare. A dipole's round-point children stay bare.
 - **`<use href="doc.svg" x=".." y=".."/>`** — **parse-only template expansion** (the `<rect>`
   precedent: lossy at the element level, lossless at the CGA level — a save writes the expanded
   placed shapes, never a `<use>`). `href` is required and names a whole external document; a
@@ -123,7 +151,8 @@ elements; any other raises `UnsupportedSvgElementException`. On every element, a
   recombination; store-exact). The serializer **always emits `k:aw`**; the parser tolerates its
   absence on hand-authored input (falls back to the 2-arg null-cone lift, so the file gains a
   `k:aw` on first save). `k:aw` is a CGA-space value — hand-authors need CGA coords. Imaginary
-  round points need no flag (a small enough `k:aw` is imaginary on its own).
+  round points need no flag (a small enough `k:aw` is imaginary on its own). A sized round point
+  saves inside a `<g k:type="round-point">` carrier, after its disc chrome (§Elements).
 - **Render size rides in the element geometry**: flat-point `<rect>` is a square of side
   `ShapeStyle.size` centered on the position; round-point `r = size/2`. The parser sources `size`
   back from the geometry, never from `defaultFor`. A non-square flat-point rect is
@@ -209,6 +238,9 @@ elements; any other raises `UnsupportedSvgElementException`. On every element, a
   (closed paths have no caps; the same "general field, skipped by elements that can't use it"
   precedent as `fill` on `<line>`). Parse is tolerant: unknown keyword warns and falls back to the
   cascade (cosmetic, unlike `fill`'s throw). It cascades like `stroke-width`.
+- **`font-size` and `text-anchor` apply to `<text>` only** and cascade like `stroke-width`. An
+  unrecognized value (another unit, a percentage, a negative size, an unknown keyword) warns and
+  falls back to the cascade, as in viewers.
 - **`stroke-dasharray` + `stroke-dashoffset` → `ShapeStyle.dash` (`ShapeDash`), on every shape
   element.** Lengths are user units = model units. Grammar: `none` (case-insensitive) is an
   authored solid (`ShapeDash.SOLID`); otherwise plain non-negative numbers separated by commas
@@ -223,12 +255,19 @@ elements; any other raises `UnsupportedSvgElementException`. On every element, a
   (`ShapeStyle.dashFor`): an authored dash (`none` included) > `ImaginaryChrome.DASH` (`4 2`) on
   an imaginary shape > `DipoleChrome.DASH` (`2 1`) on a dipole's connector > solid. Inert on a
   real point marker, but persisted all the same (a shape can turn imaginary as it moves).
-- **Imaginary style (`ImaginaryChrome`).** Colors stay the style's own; no opacity is derived (it
-  would composite with the authored alpha). A circle draws at `r = √|radius²|`, a segment between
+- **Imaginary style (`ImaginaryChrome`).** Colors stay the style's own; imaginary-ness derives no
+  opacity (it would composite with the authored alpha). A circle draws at `r = √|radius²|`, a segment between
   its real-valued endpoints, a dipole on its real-valued endpoints; their strokes take the dash
   above. A round point, and each child of an imaginary dipole, draws as a **ring**: `r` stays the
   marker size data (`size/2`), `fill` stays the color data, and the ring is the chrome
   `fill-opacity="0" stroke=<fill> stroke-width=<size × RING_WIDTH_RATIO>` plus the dash.
+- **Sized round point (`RoundPointChrome`).** A finite round point whose radius² rounds off zero
+  draws a **disc** of `r = √|radius²|` under its marker, real or imaginary: `fill` = the style's
+  fill and `fill-opacity` = `DISC_OPACITY` (`0.25`), which composites with the fill's own alpha
+  in viewers and in `:compose` alike; no stroke, so the dash never reaches it. The marker on top
+  is unchanged (a dot, or the imaginary ring). The disc is the carrier's untagged `<circle>`,
+  ignored by the parser, so it lists nothing in `k:chrome`. There is no style switch: a caller who
+  wants a bare marker passes a plain point.
 
 ## Serialization
 
@@ -237,12 +276,14 @@ elements; any other raises `UnsupportedSvgElementException`. On every element, a
   - **Core: always emitted**, even when equal to the SVG default, so `:svg` and `:compose` never
     depend on a viewer supplying one: `fill`/`stroke`/`stroke-width` per element's set, `k:type`
     where tagged, `k:aw` always on round-point (tolerated-absent on parse yet always written —
-    proof the axis isn't has-a-default).
+    proof the axis isn't has-a-default), and on `<text>` `font-size`, `text-anchor`, `fill` and
+    `font-family`.
   - **Optional-feature: emitted only when active**: `stroke-linecap` only when non-`butt`,
     `stroke-dasharray` when the dash is authored or derived (`stroke-dashoffset` only when
     non-zero), `k:flags` only when set, `k:attitude` only on a dipole's center form, `k:chrome` only when something was derived, `k:tags` only
     when non-empty (space-joined, insertion order, emitted last on every element; on the dipole it
-    sits on the carrier `<g>` after `k:type`).
+    sits on the carrier `<g>` after `k:type`), `xml:space="preserve"` only on a text with outer or
+    repeated spaces.
   - **Authored vs derived dash.** An authored dash is written as is on its element, with no
     `k:chrome` entry; `none` included. An unset dash on an imaginary circle or segment writes
     `ImaginaryChrome.DASH` plus `k:chrome="stroke-dasharray"`. Dipole: an authored dash rides the
@@ -257,12 +298,13 @@ elements; any other raises `UnsupportedSvgElementException`. On every element, a
   `parseSvg(serializeSvg(scene)) == scene` holds. Fixed attribute order (`k:type` first;
   xmlutil's `KtXmlWriter` preserves call order), with `[dash]` = `[stroke-dasharray]
   [stroke-dashoffset]`: flat-point `k:type x y width height fill [dash]`; round-point
-  `k:type cx cy r k:aw fill [fill-opacity stroke stroke-width] [dash] [k:chrome]`; circle
+  `k:type cx cy r k:aw fill [fill-opacity stroke stroke-width] [dash] [k:chrome]` (sized: inside
+  a carrier `<g k:type>`, after its disc `cx cy r fill fill-opacity`); circle
   `cx cy r fill stroke stroke-width [dash] [k:flags] [k:chrome]`; line `k:type x1 y1 x2 y2 stroke
   stroke-width [stroke-linecap] [dash]` (segment: same minus `k:type`, plus a trailing `[k:flags]
   [k:chrome]`); rectangle-polygon `points fill stroke stroke-width [dash] [k:flags]`; polyline
   `points fill stroke stroke-width [stroke-linecap] [dash]`; dipole carrier
-  `k:type [k:attitude] [dash]`.
+  `k:type [k:attitude] [dash]`; text `x y font-size text-anchor fill font-family [xml:space]`.
   `[k:tags]` closes every element. Writer config: no trailing space before `/>`,
   `XmlVersion.XML10`, `XmlDeclMode.Minimal`.
 - **Cosmetic FP drift across save cycles is normal** under exact storage (`255.79` →

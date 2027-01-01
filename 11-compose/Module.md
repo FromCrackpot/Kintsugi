@@ -1,8 +1,8 @@
 # Module compose
 
 The Compose canvas renderer. `Scene` is a composable that draws a scene graph onto a transparent
-Compose canvas: every shape in CGA model space, uniformly fit-scaled and clipped to the scene's
-bounds. The module also holds the pure conversion boundary between model space and canvas px, the
+Compose canvas: every shape and text in CGA model space, uniformly fit-scaled and clipped to the
+scene's bounds. The module also holds the pure conversion boundary between model space and canvas px, the
 Compose bridge for the shared paint vocabulary, and a draw-call tracing entry that validates draw
 output without pixel rasterization.
 
@@ -18,7 +18,7 @@ The composable and the conversion boundary.
 
 # Package fromcrackpot.kintsugi.compose.style
 
-The Compose bridge for the scene graph's paint vocabulary: `ShapeColor` to Compose `Color` and
+The Compose bridge for the scene graph's paint vocabulary: `Color` to Compose `Color` and
 back. The conversion is channel-exact towards Compose, and sRGB-converted and rounded to 8 bits on
 the way back. Stroke caps and dash patterns bridge one way, towards Compose.
 

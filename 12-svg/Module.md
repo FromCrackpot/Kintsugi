@@ -13,7 +13,7 @@ format.
 
 ## The element vocabulary
 
-Seven SVG elements carry the eight CGA shapes and the group tree. Element identity is resolved by
+Eight SVG elements carry the eight CGA shapes, the text labels and the group tree. Element identity is resolved by
 `k:type`, never by geometry.
 
 | Element | Reading |
@@ -23,7 +23,8 @@ Seven SVG elements carry the eight CGA shapes and the group tree. Element identi
 | `<line>` | a `Segment`; an infinite `Line` when `k:type="line"` |
 | `<polygon>` | a `Polygon` |
 | `<polyline>` | a `Polyline` |
-| `<g>` | a nested `GroupNode`; a `Dipole` when `k:type="dipole"` |
+| `<text>` | a `TextNode`: one line of plain characters |
+| `<g>` | a nested `GroupNode`; a `Dipole` when `k:type="dipole"`; a sized `RoundPoint` when `k:type="round-point"` |
 | `<use href="doc.svg">` | parse-only expansion of an external template document. A save writes the placed shapes |
 
 ## Loading: styles and templates
@@ -48,9 +49,13 @@ Degenerate CGA states persist faithfully:
 - an infinite line writes display endpoints on the scene's world border.
 
 A saved file draws in any viewer the way the scene renders. An imaginary shape with no dash of its
-own writes the shared imaginary dash, and its point markers write rings. These derived attributes
+own writes the shared imaginary dash, and its point markers write rings. A sized round point writes
+its disc inside a `<g k:type="round-point">` carrier, which the parser reads as the point alone. These derived attributes
 are listed in `k:chrome`, so a reload never takes them for authored ones. An authored dash, `none`
 included, persists as is on every element.
+
+The letters of a text are the exception. Each viewer draws them in its own sans-serif font, so the
+width differs a little.
 
 Only a shape the format cannot place is skipped, with a warning: a point, line, segment or dipole
 endpoint at infinity, and a zero-length segment, whose coincident endpoints would not load back.

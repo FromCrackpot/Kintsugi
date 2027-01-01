@@ -5,6 +5,7 @@ import fromcrackpot.kintsugi.scenegraph.SceneBounds
 import fromcrackpot.kintsugi.scenegraph.nodes.GroupNode
 import fromcrackpot.kintsugi.scenegraph.nodes.Node
 import fromcrackpot.kintsugi.scenegraph.nodes.ShapeNode
+import fromcrackpot.kintsugi.scenegraph.nodes.TextNode
 import fromcrackpot.kintsugi.scenegraph.nodes.composites.CompositeNode
 import fromcrackpot.kintsugi.scenegraph.nodes.composites.PolygonNode
 import fromcrackpot.kintsugi.scenegraph.nodes.composites.PolylineNode
@@ -38,6 +39,7 @@ internal fun XmlWriter.writeNodes(
     nodes.forEach { node ->
         when (node) {
             is ShapeNode -> writeShape(node, viewBox, worldBorder)
+            is TextNode -> writeTextElement(node, viewBox)
             is GroupNode -> writeGroupElement(node, viewBox, worldBorder)
         }
     }

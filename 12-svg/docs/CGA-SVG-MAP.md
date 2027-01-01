@@ -7,7 +7,7 @@ maintained alongside the implementation.
 
 ## Purpose
 
-Maps Kintsugi's eight CGA shapes (five primitives + the `Segment`, `Polygon`, and `Polyline` composites — rectangles are `Polygon.Rectangle` factory quads, not a type) to and from SVG:
+Maps Kintsugi's eight CGA shapes (five primitives + the `Segment`, `Polygon`, and `Polyline` composites — rectangles are `Polygon.Rectangle` factory quads, not a type), plain text labels and groups to and from SVG:
 
 - **Lossless round-trip** CGA → SVG → CGA, where "lossless" means *canonical-equality /
   `Double`-idempotent* (re-parsing reproduces the same CGA values) — **not** byte-verbatim text.
@@ -40,7 +40,7 @@ Declared once on the `<svg>` root:
 | CGA primitive | SVG element | Recognized by | Geometry / data carried |
 |---|---|---|---|
 | **Flat point** | `<rect>` | `k:type="flat-point"` | `width = height = size`, centered on the CGA position; `fill` |
-| **Round point** | `<circle>` | `k:type="round-point"` | `r = size/2` (**render marker size, not radius²**); `cx`/`cy` = position; `az = 1` (unitization); `aw` from `k:aw` (default: `(x² + y²)/2` → null round point); `fill`; imaginary → ring chrome in `k:chrome` |
+| **Round point** | `<circle>` | `k:type="round-point"` | `r = size/2` (**render marker size, not radius²**); `cx`/`cy` = position; `az = 1` (unitization); `aw` from `k:aw` (default: `(x² + y²)/2` → null round point); `fill`; imaginary → ring chrome in `k:chrome`; sized (radius² ≠ 0) → inside a `<g k:type="round-point">` carrier, after a disc `<circle r="√\|r²\|" fill-opacity="0.25">` the parser ignores |
 | **Circle** | `<circle>` | element name (no `k:type`) | `cx`, `cy`, `r` = geometric radius `√\|r²\|`; `fill`/`stroke`/`stroke-width`; `k:flags` tokens `imaginary`, `inside-out`; imaginary → dashed |
 | **Unbounded line** | `<line>` | `k:type="line"` | `(x1,y1) → (x2,y2)`, order = orientation (`Line = FlatPoint(x1,y1) ∧ FlatPoint(x2,y2)`); endpoints recomputed at export from `blade ∩ worldBorder`; `stroke`/`stroke-width`; `stroke-linecap` (only when non-`butt`) |
 | **Segment** | `<line>` | element name (no `k:type`) | `(x1,y1) → (x2,y2)`, order = orientation; `stroke`/`stroke-width`; `stroke-linecap` (only when non-`butt`); `k:flags` token `imaginary`; imaginary → dashed |
@@ -48,10 +48,11 @@ Declared once on the `<svg>` root:
 | **Polygon** | `<polygon>` | element name (no `k:type`) | `points` = `x,y` pairs in traversal order (closes implicitly), canonicalized against the `k:flags` token `inside-out` — flagged loops decode clockwise (inside-out), unflagged counter-clockwise; `fill`/`stroke`/`stroke-width` |
 | **Polyline** | `<polyline>` | element name (no `k:type`) | `points` = `x,y` pairs in traversal order (≥ 2 pairs; open chain — no implicit close; first == last legal); `fill`/`stroke`/`stroke-width`; `stroke-linecap` (only when non-`butt`) |
 | **Dipole** | `<g k:type="dipole">` | `k:type` on `<g>` | two `<circle k:type="round-point">` children + an inline dashed `<line>`; child order = orientation; the `<line>` is visual chrome, ignored by the parser; an authored dash rides the `<g>`; imaginary → ring children; coincident endpoints (zero radius) → **center form**: `k:attitude="dx dy"` (SVG frame) on the `<g>` + one round-point child, the center, whose `k:aw` carries radius²; no `<line>` |
+| **Text (TextNode)** — not a CGA shape | `<text>` | element name (no `k:type`) | (`x`, `y`) = a point on the baseline; `font-size` in user units (required, may come from an ancestor); `text-anchor` = `start`/`middle`/`end` ↔ `LEFT`/`CENTER`/`RIGHT`; `fill`; one line of plain characters; `font-family="sans-serif"` is written, never read; `<tspan>`, `transform`, `textLength` and the like are rejected |
 | **Group (GroupNode)** | `<g>` | element name (no `k:type`) | recursive children of any supported element; nested `bounds` is NOT persisted (only the root bounds round-trips) |
 | **Template reference** | `<use>` **parse-only** → writes expanded shapes | element name | `href` = external template document (fragment tolerated, ignored); `x`/`y` place the template's top-left (origin anchoring); expands at parse via the caller's templates map — never re-serialized |
 
-**Seven element types** (`<rect>`, `<circle>`, `<line>`, `<polygon>`, `<polyline>`, `<g>`, `<use>`), most doing double duty (`<polygon>`/`<polyline>` have no tagged reading — the bare element is always the composite):
+**Eight element types** (`<rect>`, `<circle>`, `<line>`, `<polygon>`, `<polyline>`, `<text>`, `<g>`, `<use>`), most doing double duty (`<polygon>`/`<polyline>`/`<text>` have no tagged reading):
 
 - `<circle>` is a **round point** when tagged `k:type="round-point"`, otherwise a **circle** (the
   untagged default — designer-authored circles "just work").
@@ -60,14 +61,15 @@ Declared once on the `<svg>` root:
   rectangles re-serialize as `<polygon>` (lossy at the element level, lossless at the CGA level).
   There is no background reading — a scene backdrop is an ordinary full-bleed rectangle, first in
   z-order.
-- `<g>` is a **dipole** when tagged `k:type="dipole"`, otherwise a **GroupNode** (the untagged
-  default — designer-authored Inkscape groups "just work").
+- `<g>` is a **dipole** when tagged `k:type="dipole"`, a **sized round point's carrier** when
+  tagged `k:type="round-point"`, otherwise a **GroupNode** (the untagged default —
+  designer-authored Inkscape groups "just work").
 
 `k:type` discriminators in use: `flat-point`, `round-point`, `line`, `dipole`. Circles, segments,
-rectangles, polygons, polylines, and GroupNodes are the untagged defaults; the serializer **omits**
+rectangles, polygons, polylines, texts, and GroupNodes are the untagged defaults; the serializer **omits**
 `k:type` for them. Where present, `k:type` is the first attribute emitted. An unknown `k:type`
 warns and falls back to the untagged default of its element (circle / segment / rectangle /
-polygon / polyline / GroupNode).
+polygon / polyline / text / GroupNode).
 
 **`k:tags`** — open-vocabulary space-separated game-semantic tokens (`ShapeNode.tags`), legal on
 every shape element, `<g>` (unions into descendant leaves), and `<use>` (unions onto every
@@ -97,20 +99,29 @@ reloads as authored. Emitted only when non-empty, after `k:flags`, before `k:tag
 ### Round point
 
 `r` is the render marker size (`size/2`), *not* the CGA radius; the algebraic radius² rides in
-`k:aw` (raw `e4` weight). Omitting `k:aw` means the null round point (`aw = (cx² + cy²)/2`).
+`k:aw` (raw `e4` weight). Omitting `k:aw` means the null round point (`aw = (cx² + cy²)/2`). A
+sized point (radius² ≠ 0) saves inside a `<g k:type="round-point">` carrier, after a translucent
+disc of radius `√|r²|` that viewers draw and the parser ignores. A bare sized `<circle>` loads the
+same point.
 
 ```xml
 <!-- Null round point at (10, 5), render marker size 8 (r = 4) -->
 <circle k:type="round-point" cx="10" cy="5" r="4" fill="#00ff00"/>
 
-<!-- Non-null round point, r² = 9: aw = (9 + 100 + 25) / 2 = 67 -->
-<circle k:type="round-point" cx="10" cy="5" r="4" k:aw="67" fill="#00ff00"/>
+<!-- Sized round point, r² = 9: aw = (9 + 100 + 25) / 2 = 67. As saved: disc r = 3, then the dot -->
+<g k:type="round-point">
+  <circle cx="10" cy="5" r="3" fill="#00ff00" fill-opacity="0.25"/>
+  <circle k:type="round-point" cx="10" cy="5" r="4" k:aw="67" fill="#00ff00"/>
+</g>
 
-<!-- Imaginary round point, r² = -4: aw = (-4 + 100 + 25) / 2 = 60.5. As saved: a dashed ring,
-     its display attributes listed in k:chrome (the parser reads only the fill) -->
-<circle k:type="round-point" cx="10" cy="5" r="4" k:aw="60.5" fill="#00ff00" fill-opacity="0"
-        stroke="#00ff00" stroke-width="2" stroke-dasharray="4 2"
-        k:chrome="fill-opacity stroke stroke-width stroke-dasharray"/>
+<!-- Imaginary round point, r² = -4: aw = (-4 + 100 + 25) / 2 = 60.5. As saved: disc r = 2, then a
+     dashed ring, its display attributes listed in k:chrome (the parser reads only the fill) -->
+<g k:type="round-point">
+  <circle cx="10" cy="5" r="2" fill="#00ff00" fill-opacity="0.25"/>
+  <circle k:type="round-point" cx="10" cy="5" r="4" k:aw="60.5" fill="#00ff00" fill-opacity="0"
+          stroke="#00ff00" stroke-width="2" stroke-dasharray="4 2"
+          k:chrome="fill-opacity stroke stroke-width stroke-dasharray"/>
+</g>
 ```
 
 ### Circle
@@ -239,6 +250,23 @@ There is no chrome line: the connector has zero length.
 <!-- Tangent at CGA (0, 0) in viewBox 0 0 100 100, attitude pointing up (CGA (0, 1)) -->
 <g k:type="dipole" k:attitude="0 -1">
   <circle k:type="round-point" cx="50" cy="50" r="4" k:aw="0" fill="#00ff00"/>
+</g>
+```
+
+### Text
+
+One line of plain, upright text. (`x`, `y`) is a point on the baseline and `text-anchor` says which
+part of the text sits on it. White space collapses as in any SVG viewer; a text with outer or
+repeated spaces is saved with `xml:space="preserve"`. The letter shapes come from the viewer's own
+sans-serif font, so the width differs a little between viewers.
+
+```xml
+<text x="10" y="20" font-size="12" text-anchor="start" fill="#ffffff" font-family="sans-serif">Score 120</text>
+
+<!-- Hand-authored: the group supplies the size, the alignment and the color -->
+<g font-size="24" text-anchor="middle" fill="#00ff00">
+  <text x="50" y="40">You win!</text>
+  <text x="50" y="70">Press space</text>
 </g>
 ```
 

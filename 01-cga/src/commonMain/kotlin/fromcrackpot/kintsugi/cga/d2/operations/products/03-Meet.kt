@@ -7,6 +7,21 @@ import fromcrackpot.kintsugi.cga.d2.exceptions.DegenerateDipoleException
 import fromcrackpot.kintsugi.cga.d2.operations.queries.predicates.on
 
 /*
+FLAT POINT
+ */
+
+/**
+ * `FlatPoint meet Circle => RoundPoint`<br>
+ * Returns the flat point's position as a round point sized by the circle. Its squared radius is
+ * the circle's squared radius minus the squared distance to the circle's center.
+ *
+ * @receiver The flat point placing the result.
+ * @param circle The circle sizing the result.
+ * @return The raw round point, real inside the circle, zero-radius on it and imaginary outside.
+ */
+public infix fun FlatPoint.meet(circle: Circle): RoundPoint = circle meet this
+
+/*
 LINE
  */
 
@@ -84,8 +99,55 @@ public infix fun Line.meet(segment: Segment): RoundPoint? =
     (this meet segment.toDipole).takeIf { !it.isAtInfinity && !it.isImaginary }
 
 /*
+DIPOLE
+ */
+
+/**
+ * `Dipole meet Line => RoundPoint`<br>
+ * Returns the point where the dipole's carrier crosses the line.
+ *
+ * - The result is sized: real between the dipole's endpoints, zero-radius at one, imaginary beyond.
+ * - Parallel carriers give a round point at infinity.
+ *
+ * @receiver The dipole whose carrier is crossed.
+ * @param line The line.
+ * @return The raw round point at the crossing.
+ */
+public infix fun Dipole.meet(line: Line): RoundPoint = line meet this
+
+/**
+ * `Dipole meet Circle => RoundPoint`<br>
+ * Returns the center of the circle that crosses the given circle at right angles and swaps the
+ * dipole's endpoints under inversion. It carries that circle's squared radius, negated.
+ *
+ * - The result lies on the dipole's carrier. It is real between the endpoints, zero-radius at one.
+ * - A circle through both endpoints gives the all-zero round point, not an error.
+ *
+ * @receiver The dipole whose endpoints the result swaps.
+ * @param circle The circle crossed at right angles.
+ * @return The raw round point, at infinity when the circle's center is equidistant from the endpoints.
+ */
+public infix fun Dipole.meet(circle: Circle): RoundPoint = circle meet this
+
+/*
 CIRCLE
  */
+
+/**
+ * `Circle meet FlatPoint => RoundPoint`<br>
+ * Returns the flat point's position as a round point sized by the circle. Its squared radius is
+ * the circle's squared radius minus the squared distance to the circle's center.
+ *
+ * @receiver The circle sizing the result.
+ * @param flatPoint The flat point placing the result.
+ * @return The raw round point, real inside the circle, zero-radius on it and imaginary outside.
+ */
+public infix fun Circle.meet(flatPoint: FlatPoint): RoundPoint = RoundPoint(
+    ax = this.cw * flatPoint.px,                                                        // e1
+    ay = this.cw * flatPoint.py,                                                        // e2
+    az = this.cw * flatPoint.pz,                                                        // e3
+    aw = -(this.cx * flatPoint.px + this.cy * flatPoint.py + this.cz * flatPoint.pz),   // e4
+)
 
 /**
  * `Circle meet Line => Dipole`<br>
@@ -130,6 +192,25 @@ public infix fun Circle.meet(other: Circle): Dipole = Dipole(
     px = this.cz * other.cy - this.cy * other.cz, // e41
     py = this.cx * other.cz - this.cz * other.cx, // e42
     pz = this.cy * other.cx - this.cx * other.cy  // e43
+)
+
+/**
+ * `Circle meet Dipole => RoundPoint`<br>
+ * Returns the center of the circle that crosses this circle at right angles and swaps the dipole's
+ * endpoints under inversion. It carries that circle's squared radius, negated.
+ *
+ * - The result lies on the dipole's carrier. It is real between the endpoints, zero-radius at one.
+ * - A circle through both endpoints gives the all-zero round point, not an error.
+ *
+ * @receiver The circle crossed at right angles.
+ * @param dipole The dipole whose endpoints the result swaps.
+ * @return The raw round point, at infinity when the circle's center is equidistant from the endpoints.
+ */
+public infix fun Circle.meet(dipole: Dipole): RoundPoint = RoundPoint(
+    ax = this.cz * dipole.gy - this.cy * dipole.gz + this.cw * dipole.px,       // e1
+    ay = this.cx * dipole.gz - this.cz * dipole.gx + this.cw * dipole.py,       // e2
+    az = this.cy * dipole.gx - this.cx * dipole.gy + this.cw * dipole.pz,       // e3
+    aw = -(this.cx * dipole.px + this.cy * dipole.py + this.cz * dipole.pz),    // e4
 )
 
 /*

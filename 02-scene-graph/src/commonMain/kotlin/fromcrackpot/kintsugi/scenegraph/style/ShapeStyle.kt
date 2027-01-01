@@ -5,6 +5,7 @@ import fromcrackpot.kintsugi.cga.d2.shapes.composites.Polygon
 import fromcrackpot.kintsugi.cga.d2.shapes.composites.Polyline
 import fromcrackpot.kintsugi.cga.d2.shapes.composites.Segment
 import fromcrackpot.kintsugi.cga.d2.shapes.primitives.*
+import fromcrackpot.kintsugi.cga.round
 
 /**
  * The concrete paint a shape renders with: fill and stroke colors, stroke geometry, the open-stroke
@@ -14,10 +15,10 @@ import fromcrackpot.kintsugi.cga.d2.shapes.primitives.*
  * - Start from a per-shape constant instead: `ShapeStyle.POINT.copy(fill = X)`.
  */
 public data class ShapeStyle(
-    /** The interior paint, also the marker color of point-like shapes. [ShapeColor.NONE] paints nothing. */
-    val fill: ShapeColor = ShapeColor.NONE,
-    /** The outline paint. [ShapeColor.NONE] paints nothing. */
-    val stroke: ShapeColor = ShapeColor.NONE,
+    /** The interior paint, also the marker color of point-like shapes. [Color.NONE] paints nothing. */
+    val fill: Color = Color.NONE,
+    /** The outline paint. [Color.NONE] paints nothing. */
+    val stroke: Color = Color.NONE,
     /** The outline thickness, as the renderer interprets it. `0.0` paints nothing. */
     val strokeWidth: Double = 0.0,
     /** The rendered extent of point markers, as a side or diameter the renderer interprets. `0.0` paints nothing. */
@@ -54,25 +55,25 @@ public data class ShapeStyle(
         public val NONE: ShapeStyle = ShapeStyle()
 
         /** The default style for the point primitives. */
-        public val POINT: ShapeStyle = ShapeStyle(fill = ShapeColor.BLACK, size = 8.0)
+        public val POINT: ShapeStyle = ShapeStyle(fill = Color.BLACK, size = 8.0)
 
         /** The default style for lines. */
-        public val LINE: ShapeStyle = ShapeStyle(stroke = ShapeColor.BLACK, strokeWidth = 1.0)
+        public val LINE: ShapeStyle = ShapeStyle(stroke = Color.BLACK, strokeWidth = 1.0)
 
         /** The default style for dipoles. */
-        public val DIPOLE: ShapeStyle = ShapeStyle(fill = ShapeColor.BLACK, size = 8.0)
+        public val DIPOLE: ShapeStyle = ShapeStyle(fill = Color.BLACK, size = 8.0)
 
         /** The default style for circles. */
-        public val CIRCLE: ShapeStyle = ShapeStyle(stroke = ShapeColor.BLACK, strokeWidth = 1.0)
+        public val CIRCLE: ShapeStyle = ShapeStyle(stroke = Color.BLACK, strokeWidth = 1.0)
 
         /** The default style for segments. */
-        public val SEGMENT: ShapeStyle = ShapeStyle(stroke = ShapeColor.BLACK, strokeWidth = 1.0)
+        public val SEGMENT: ShapeStyle = ShapeStyle(stroke = Color.BLACK, strokeWidth = 1.0)
 
         /** The default style for polylines. */
-        public val POLYLINE: ShapeStyle = ShapeStyle(stroke = ShapeColor.BLACK, strokeWidth = 1.0)
+        public val POLYLINE: ShapeStyle = ShapeStyle(stroke = Color.BLACK, strokeWidth = 1.0)
 
         /** The default style for polygons. */
-        public val POLYGON: ShapeStyle = ShapeStyle(stroke = ShapeColor.BLACK, strokeWidth = 1.0)
+        public val POLYGON: ShapeStyle = ShapeStyle(stroke = Color.BLACK, strokeWidth = 1.0)
 
         /**
          * Returns the default style for [shape]'s concrete type. It uses black ink, so an unstyled
@@ -138,4 +139,24 @@ public object ImaginaryChrome {
         is RoundPoint -> shape.isImaginary
         else -> false
     }
+}
+
+/**
+ * The shared convention for drawing a sized round point: a disc of the point's [RoundPoint.radius]
+ * under its marker. Every renderer draws it the same way.
+ *
+ * - The disc fills in the style's [ShapeStyle.fill], its alpha scaled by [DISC_OPACITY]. It has no outline.
+ * - The marker draws on top unchanged: a dot when real, a ring when imaginary.
+ */
+public object RoundPointChrome {
+    /** The disc's opacity as a fraction of the fill color's own alpha. */
+    public const val DISC_OPACITY: Double = 0.25
+
+    /**
+     * Returns whether [point] draws a disc.
+     *
+     * @param point The point to test.
+     * @return `true` for a finite point whose squared radius doesn't round to zero.
+     */
+    public fun appliesTo(point: RoundPoint): Boolean = !point.isAtInfinity && round(point.radius2) != 0.0
 }

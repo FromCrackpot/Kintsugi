@@ -92,6 +92,7 @@ public class Pointer internal constructor(
  * The keyboard snapshot, over Compose `Key` codes.
  *
  * - OS auto-repeat is filtered: holding a key yields one press edge, not a stream.
+ * - Back, Escape and the volume keys never arrive. The platform and the game's Compose UI get them.
  */
 public class Keys internal constructor(
     private val down: Set<Key>,

@@ -9,12 +9,16 @@ Source-available, free for non-commercial use under the [Kintsugi Engine Communi
 > **Experimental** — expect breaking changes before 1.0.
 
 [Kintsugi](https://kintsugi-engine.com) is a cross-platform 2D vector game engine powered by Conformal Geometric Algebra (CGA), built with Kotlin Multiplatform (KMP/CMP).
-Scenes are authored in code or SVG, carried by a renderer-neutral scene graph, and either rendered through Compose Canvas on desktop (JVM), web (WASM) and mobile (Android), or serialized back to SVG.
+Scenes are authored in code or SVG, carried by a renderer-neutral scene graph, and either rendered through Compose Canvas on desktop (JVM), web (WASM) and mobile (Android, iOS), or serialized back to SVG.
 
 ```
-code ─┐                  ┌─ Compose Canvas (desktop JVM, web WASM, mobile Android)
-      ├─ scene graph ────┤
-SVG  ─┘                  └─ SVG
+┌─────────────┐                                     ┌────────────────┐
+│ Kotlin code │───┐                             ┌──>│ Compose Canvas │
+└─────────────┘   │     ┌─────────────────┐     │   └────────────────┘
+                  ├────>│ Kintsugi Engine │─────┤
+┌─────────────┐   │     └─────────────────┘     │   ┌────────────────┐
+│  SVG files  │───┘                             └──>│   SVG files    │
+└─────────────┘                                     └────────────────┘
 ```
 
 ## Modules
@@ -40,12 +44,20 @@ git clone https://github.com/FromCrackpot/Kintsugi.git
 cd Kintsugi
 ```
 
+Brick'It, the game:
+
 ```bash
-./gradlew :brickit:desktop:run                      # Brick'It, desktop (JVM)
-./gradlew :brickit:web:wasmJsBrowserDevelopmentRun  # Brick'It, web (WASM)
-./gradlew :brickit:android:installDebug             # Brick'It, Android (needs the Android SDK and a device)
-./gradlew :scratchpad:run                           # Scratchpad, desktop (JVM)
-./gradlew :scratchpad:wasmJsBrowserDevelopmentRun   # Scratchpad, web (WASM)
+./gradlew :brickit:desktop:run                      # Desktop (JVM)
+./gradlew :brickit:web:wasmJsBrowserDevelopmentRun  # Web (WASM)
+./gradlew :brickit:android:installDebug             # Android (needs Android SDK and a device)
+open 91-brickit/ios/BrickIt.xcodeproj               # iOS (needs a Mac with Xcode 27.3)
+```
+
+Scratchpad, the demo sketches:
+
+```bash
+./gradlew :scratchpad:run                          # Desktop (JVM)
+./gradlew :scratchpad:wasmJsBrowserDevelopmentRun  # Web (WASM)
 ```
 
 To build your own game on the engine, see [Usage](#usage).
@@ -53,6 +65,7 @@ To build your own game on the engine, see [Usage](#usage).
 ## Usage
 
 The libraries are published to `https://repo.fromcrackpot.com`. The JVM artifacts need JDK 25 and Gradle 9.5.1.
+The iOS artifacts cover arm64 devices and simulators. To link an iOS app, set `org.gradle.jvmargs=-Xmx4G` in `gradle.properties`: Gradle's default heap is too small.
 The `content` filter makes Gradle ask this repository only for Kintsugi artifacts:
 
 ```kotlin
@@ -64,7 +77,7 @@ repositories {
 }
 
 dependencies {
-    implementation("com.fromcrackpot:kintsugi-game-engine:0.4.0")
+    implementation("com.fromcrackpot:kintsugi-game-engine:0.5.0")
 }
 ```
 

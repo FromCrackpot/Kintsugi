@@ -16,7 +16,8 @@ class Ball(
     node: PolygonNode,
     private val chargedStyle: ShapeStyle,
     private val plainStyle: ShapeStyle = node.style,
-) : PolygonEntity(node), Inertial {
+) : PolygonEntity(node),
+    Inertial {
 
     override var velocity: FlatDirection = FlatDirection(BALL_SPEED, BALL_SPEED)
 

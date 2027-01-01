@@ -7,7 +7,7 @@ import fromcrackpot.kintsugi.scenegraph.nodes.*
 import fromcrackpot.kintsugi.scenegraph.nodes.composites.*
 import fromcrackpot.kintsugi.scenegraph.nodes.primitives.*
 import fromcrackpot.kintsugi.scenegraph.nodes.flattenShapes
-import fromcrackpot.kintsugi.scenegraph.style.ShapeColor
+import fromcrackpot.kintsugi.scenegraph.style.Color
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -52,15 +52,15 @@ class UseExpansionTest {
 
     @Test fun `use-site fill flows into the template's unset fill`() {
         val shapes = parseSvg(WALL_LAYOUT_SVG, wallTemplates).flattenShapes()
-        assertEquals(ShapeColor.rgb(0x88, 0x88, 0x88), shapes[0].style.fill)
+        assertEquals(Color.rgb(0x88, 0x88, 0x88), shapes[0].style.fill)
         // Second instance has no override → SVG default.
-        assertEquals(ShapeColor.BLACK, shapes[1].style.fill)
+        assertEquals(Color.BLACK, shapes[1].style.fill)
     }
 
     @Test fun `explicit template fill wins over use-site fill`() {
         val root = parseSvg(WALL_LAYOUT_SVG, mapOf("steel.svg" to GREEN_TEMPLATE_SVG))
         val shapes = root.flattenShapes()
-        assertEquals(ShapeColor.rgb(0x00, 0xFF, 0x00), shapes[0].style.fill)
+        assertEquals(Color.rgb(0x00, 0xFF, 0x00), shapes[0].style.fill)
     }
 
     /* TRANSITIVE TEMPLATES */

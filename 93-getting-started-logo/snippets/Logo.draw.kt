@@ -12,10 +12,10 @@ val ORIGIN = FlatPoint(0.0, 0.0)
 val ANCHOR = FlatPoint(-216.0, -216.0)
 
 // Define some styles
-val GREEN_LINE = ShapeStyle.LINE.copy(stroke = ShapeColor.GREEN, strokeWidth = 14.0)
-val GREEN_RING = ShapeStyle.CIRCLE.copy(stroke = ShapeColor.GREEN, strokeWidth = 14.0, fill = ShapeColor.BLACK)
-val GREEN_DOT = ShapeStyle.POINT.copy(fill = ShapeColor.GREEN, size = 22.0)
-val GOLD_DIPOLE = ShapeStyle.DIPOLE.copy(fill = ShapeColor.YELLOW, size = 40.0)
+val GREEN_LINE = ShapeStyle.LINE.copy(stroke = Color.GREEN, strokeWidth = 14.0)
+val GREEN_RING = ShapeStyle.CIRCLE.copy(stroke = Color.GREEN, strokeWidth = 14.0, fill = Color.BLACK)
+val GREEN_DOT = ShapeStyle.POINT.copy(fill = Color.GREEN, size = 22.0)
+val GOLD_DIPOLE = ShapeStyle.DIPOLE.copy(fill = Color.YELLOW, size = 40.0)
 
 class Logo : World(SceneBounds(-240.0, -240.0, 480.0, 480.0)) {
     // Stage the shapes on the world's scene

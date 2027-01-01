@@ -9,6 +9,7 @@ import fromcrackpot.kintsugi.compose.drawing.cgaToCanvas
 import fromcrackpot.kintsugi.compose.warn
 import fromcrackpot.kintsugi.cga.d2.shapes.primitives.RoundPoint
 import fromcrackpot.kintsugi.scenegraph.style.ImaginaryChrome
+import fromcrackpot.kintsugi.scenegraph.style.RoundPointChrome
 
 internal fun DrawScope.drawRoundPoint(point: RoundPoint, color: Color, sizePx: Float, dash: PathEffect?) {
     if (point.isAtInfinity) {
@@ -16,6 +17,10 @@ internal fun DrawScope.drawRoundPoint(point: RoundPoint, color: Color, sizePx: F
         return
     }
     val center = cgaToCanvas(point.ax, point.ay)
+    if (RoundPointChrome.appliesTo(point)) {
+        val disc = color.copy(alpha = color.alpha * RoundPointChrome.DISC_OPACITY.toFloat())
+        drawCircle(color = disc, radius = point.radius.toFloat(), center = center)
+    }
     if (point.isImaginary) drawMarkerRing(center, color, sizePx, dash)
     else drawCircle(color = color, radius = sizePx / 2, center = center)
 }
